@@ -69,13 +69,17 @@ function dalga(){const c=$('dalga'),x=c.getContext('2d'),w=c.width/tepe.length;x
 const kayit={};
 const db=new Promise((ok,no)=>{const r=indexedDB.open('studyo',1);r.onupgradeneeded=()=>r.result.createObjectStore('ses');r.onsuccess=()=>ok(r.result);r.onerror=no});
 for(const id of['gul','agla']){
- db.then(d=>{const r=d.transaction('ses').objectStore('ses').get(id);r.onsuccess=()=>{if(r.result&&!kayit[id]){kayit[id]=r.result;$(id+'Ad').textContent='Kayıtlı: '+r.result.name}}}).catch(()=>{});
+ db.then(d=>{const r=d.transaction('ses').objectStore('ses').get(id);r.onsuccess=()=>{if(r.result&&!kayit[id]){kayit[id]=r.result;$(id+'Ad').textContent='Kayıtlı: '+r.result.name}}}).catch(()=>durum('Örnek ses listesi alınamadı.'));
  $(id).onchange=()=>{const f=$(id).files[0];if(!f)return;kayit[id]=f;$(id+'Ad').textContent='Kayıtlı: '+f.name;db.then(d=>d.transaction('ses','readwrite').objectStore('ses').put(f,id)).catch(()=>{})}}
 $('isaretler').onclick=e=>{const t=e.target.dataset.e;if(!t)return;const m=$('metin'),i=m.value.lastIndexOf('\n',m.selectionStart-1)+1,eski=m.value.slice(i).match(/^\[[^\]\n]+\] ?/);
  m.setRangeText(t,i,i+(eski?eski[0].length:0),'end');m.focus();m.oninput()};
-fetch('ornekler/liste.json',{cache:'no-store'}).then(r=>r.json()).then(l=>{for(const f of l){
+async function sesListesi(){
+ if(location.hostname.endsWith('.github.io')){const u=location.hostname.split('.')[0],d=location.pathname.split('/')[1]||location.hostname;
+  try{const r=await fetch(`https://api.github.com/repos/${u}/${d}/contents/ornekler`);if(r.ok)return(await r.json()).map(x=>x.name).filter(n=>/\.(wav|mp3)$/i.test(n))}catch{}}
+ return(await fetch('ornekler/liste.json',{cache:'no-store'})).json()}
+sesListesi().then(l=>{for(const f of l){
  const ad=f.replace(/\.\w+$/,''),k=document.createElement('div'),b=document.createElement('strong'),a=document.createElement('audio');
  b.textContent=ad;a.controls=true;a.preload='none';a.src='ornekler/'+encodeURIComponent(f);k.append(b,a);
  if(SESLEN.some(s=>s[0]===ad)){const s=document.createElement('button');s.textContent='Bu sesi seç';s.onclick=()=>{if(motor!=='seslen')return durum('Bu ses yalnız Seslen motorunda (server.py) kullanılabilir.');$('ses').value=ad;$('tarz').value='Sohbet';durum(ad+' seçildi.')};k.append(s)}
- $('ornekler').append(k)}}).catch(()=>{});
+ $('ornekler').append(k)}}).catch(()=>durum('Örnek ses listesi alınamadı.'));
 navigator.serviceWorker?.register('sw.js');basla();
