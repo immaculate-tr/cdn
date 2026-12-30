@@ -1,16 +1,25 @@
 name: deploy
-on: {push: {branches: [main], paths-ignore: [metin.txt]}}
-concurrency: {group: pages, cancel-in-progress: false}
-permissions: {contents: read, pages: write, id-token: write}
+on:
+  push:
+    branches: [main]
+    paths-ignore: [metin.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
-      - name: Örnek ses listesini oluştur
-        run: python3 -c "import json,os;json.dump(sorted(f for f in os.listdir('ornekler') if f.lower().endswith(('.wav','.mp3'))),open('ornekler/liste.json','w'))"
+      - run: python3 -c "import json,os;json.dump(sorted(f for f in os.listdir('ornekler') if f.lower().endswith(('.wav','.mp3'))),open('ornekler/liste.json','w'))"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: {path: .}
+        with:
+          path: .
       - uses: actions/deploy-pages@v4
