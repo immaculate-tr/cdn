@@ -18,11 +18,12 @@ return w==='dört'?'dördüncü':/[aeıioöuü]$/.test(w)?w+'nc'+h:w+h+'nc'+h})
 export const TONLAR={'NÖTR':'notr','NEŞELİ':'neseli','HEYECANLI':'heyecan','UYARI':'uyari','MERAKLI':'merak','ÖZÜR':'ozur','ÜZGÜN':'uzgun','KIZGIN':'kizgin','FISILTI':'fisilti'};
 const ETIKET=[[/laugh|güler|gülüş|kahkaha/,'neseli','gul'],[/cry|cries|sob|ağla/,'uzgun','agla'],[/excit|heyecan|coşku/,'heyecan'],[/playful|happy|neşe|mutlu/,'neseli'],
 [/thoughtful|calm|düşünce|sakin|nötr/,'notr'],[/curious|merak|şaşkın|surpris/,'merak'],[/sad|sulk|üzgün|hüzün|küs/,'uzgun'],[/angry|kızgın|öfke/,'kizgin'],[/whisper|fısıl/,'fisilti'],[/sorry|özür/,'ozur'],[/warn|uyarı|ciddi|endişe/,'uyari']];
-const tahmin=s=>/özür|affed/i.test(s)?'ozur':/maalesef|üzgün|acıklı|ne yazık/i.test(s)?'uzgun':/dikkat|sakın/i.test(s)?'uyari':/\?/.test(s)?'merak':/!/.test(s)?'neseli':'notr';
+const tahmin=s=>/özür|affed/i.test(s)?'ozur':/maalesef|üzgün|acıklı|ne yazık|ağlad|gözyaş|kaybettik/i.test(s)?'uzgun':/dikkat|sakın/i.test(s)?'uyari':/öfke|yeter artık|rezalet/i.test(s)?'kizgin':/inanılmaz|müjde|heyecan/i.test(s)?'heyecan':/harika|mutlu|sevin|eğlenceli/i.test(s)?'neseli':/\?/.test(s)?'merak':/!/.test(s)?'neseli':'notr';
 const temizle=s=>s.replace(/https?:\/\/(?:www\.)?(\S+?)\/?(?=\s|$)/g,(m,u)=>u.replace(/\./g,' nokta ').replace(/\//g,' bölü ')).replace(/\bTMDB\b/g,'te me de be').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'');
 export function parcala(metin,varsayilan){const out=[];
 for(const par of metin.split(/\n+/)){let etiket=null;const bas=out.length;
-for(const bolum of temizle(par).split(/(\[[^\]]+\])/)){const m=bolum.match(/^\[(.+)\]$/);
+const isaretli=par.replace(/[😂🤣😆]+|\b(?:ha){2,}h?\b/giu,'[laughs]').replace(/[😭😢]+/gu,'[cries]');
+for(const bolum of temizle(isaretli).split(/(\[[^\]]+\])/)){const m=bolum.match(/^\[(.+)\]$/);
 if(m){const a=m[1].toLocaleLowerCase('tr'),en=m[1].toLowerCase();
 if(/pause|durak|bekle/.test(a)){out.push({sessiz:700});continue}
 const e=ETIKET.find(([r])=>r.test(a)||r.test(en));if(e){etiket=e[1];if(e[2])out.push({efekt:e[2]})}continue}
@@ -31,3 +32,10 @@ const ton=etiket||(varsayilan==='oto'?tahmin(s):varsayilan);
 while(s.length>240){let i=s.lastIndexOf(' ',240);if(i<1)i=240;out.push({text:s.slice(0,i),ton});s=s.slice(i).trim()}
 out.push({text:s,ton})}}
 if(out.length>bas)out[out.length-1].par=true}return out}
+
+// Metnin türünü sözcük ipuçlarından tahmin eder
+const TUR=[['Masal',/bir varmış|evvel zaman|masal|prenses|padişah|ormanda/g],['Haber',/açıkland[ıi]|bildirildi|yetkili|bakanlı|son dakika|belirtti|göre,/g],
+['Reklam',/indirim|kampanya|fırsat|hemen (al|dene|indir)|sadece|ücretsiz/g],['Eğitim',/adım|öncelikle|örneğin|nasıl yapılır|ders|malzeme/g],
+['Belgesel',/yüzyıl|milyon yıl|tarihi|medeniyet|araştırmacı|doğa/g],['Sohbet',/kardeşim|düşünsene|bak |yani|sana|bence|ne yaparsın|\?/g]];
+export function turBul(metin){const m=metin.toLocaleLowerCase('tr');let en='Sohbet',puan=0;
+for(const[ad,r]of TUR){const p=(m.match(r)||[]).length;if(p>puan){puan=p;en=ad}}return en}
