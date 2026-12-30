@@ -16,10 +16,18 @@ export function normalize(t){return t
 const sira=s=>s.replace(/(?<![\d.,])(\d{1,4})\.(?=[ \t]+\p{Ll})/gu,(m,n)=>{const w=sayi(n),u=w.match(/[aeıioöuü]/g).pop(),h='aı'.includes(u)?'ı':'ei'.includes(u)?'i':'ou'.includes(u)?'u':'ü';
 return w==='dört'?'dördüncü':/[aeıioöuü]$/.test(w)?w+'nc'+h:w+h+'nc'+h})
 export const TONLAR={'NÖTR':'notr','NEŞELİ':'neseli','HEYECANLI':'heyecan','UYARI':'uyari','MERAKLI':'merak','ÖZÜR':'ozur','ÜZGÜN':'uzgun','KIZGIN':'kizgin','FISILTI':'fisilti'};
-export function parcala(metin,varsayilan){const out=[];let ton=varsayilan;
-for(const par of metin.split(/\n+/)){for(const bolum of par.split(/(\[[^\]]+\])/)){const m=bolum.match(/^\[(.+)\]$/);
-if(m){ton=TONLAR[m[1].toLocaleUpperCase('tr')]||varsayilan;continue}
+const ETIKET=[[/laugh|güler|gülüş|kahkaha/,'neseli','gul'],[/cry|cries|sob|ağla/,'uzgun','agla'],[/excit|heyecan|coşku/,'heyecan'],[/playful|happy|neşe|mutlu/,'neseli'],
+[/thoughtful|calm|düşünce|sakin|nötr/,'notr'],[/curious|merak|şaşkın|surpris/,'merak'],[/sad|sulk|üzgün|hüzün|küs/,'uzgun'],[/angry|kızgın|öfke/,'kizgin'],[/whisper|fısıl/,'fisilti'],[/sorry|özür/,'ozur'],[/warn|uyarı|ciddi|endişe/,'uyari']];
+const tahmin=s=>/özür|affed/i.test(s)?'ozur':/maalesef|üzgün|acıklı|ne yazık/i.test(s)?'uzgun':/dikkat|sakın/i.test(s)?'uyari':/\?/.test(s)?'merak':/!/.test(s)?'neseli':'notr';
+const temizle=s=>s.replace(/https?:\/\/(?:www\.)?(\S+?)\/?(?=\s|$)/g,(m,u)=>u.replace(/\./g,' nokta ').replace(/\//g,' bölü ')).replace(/\bTMDB\b/g,'te me de be').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'');
+export function parcala(metin,varsayilan){const out=[];
+for(const par of metin.split(/\n+/)){let etiket=null;const bas=out.length;
+for(const bolum of temizle(par).split(/(\[[^\]]+\])/)){const m=bolum.match(/^\[(.+)\]$/);
+if(m){const a=m[1].toLocaleLowerCase('tr'),en=m[1].toLowerCase();
+if(/pause|durak|bekle/.test(a)){out.push({sessiz:700});continue}
+const e=ETIKET.find(([r])=>r.test(a)||r.test(en));if(e){etiket=e[1];if(e[2])out.push({efekt:e[2]})}continue}
 for(const c of normalize(sira(bolum)).match(/[^.!?…]+[.!?…]*/g)||[]){let s=c.trim();if(!/\p{L}/u.test(s))continue;
-while(s.length>240){let i=s.lastIndexOf(' ',240);if(i<1)i=240;out.push({text:s.slice(0,i),ton,par:false});s=s.slice(i).trim()}
-out.push({text:s,ton,par:false})}}
-if(out.length)out[out.length-1].par=true}return out}
+const ton=etiket||(varsayilan==='oto'?tahmin(s):varsayilan);
+while(s.length>240){let i=s.lastIndexOf(' ',240);if(i<1)i=240;out.push({text:s.slice(0,i),ton});s=s.slice(i).trim()}
+out.push({text:s,ton})}}
+if(out.length>bas)out[out.length-1].par=true}return out}

@@ -10,7 +10,7 @@ const doldur=(el,l)=>el.replaceChildren(...l.map(([v,a])=>new Option(a,v)));
 async function basla(){
  try{const r=await fetch('api/info');if(r.ok&&(await r.json()).motor==='seslen')motor='seslen'}catch{}
  const s=motor==='seslen';
- doldur($('ses'),s?SESLEN:PIPER);doldur($('ton'),Object.entries(TONLAR).map(([a,v])=>[v,a.toLocaleLowerCase('tr')]));
+ doldur($('ses'),s?SESLEN:PIPER);doldur($('ton'),[['oto','otomatik'],...Object.entries(TONLAR).map(([a,v])=>[v,a.toLocaleLowerCase('tr')])]);
  doldur($('tarz'),Object.keys(TARZ).map(k=>[k,k]));
  for(const id of['ton','yogunluk','hiz','perde'])$(id).disabled=!s;
  $('motor').textContent=s?'Seslen motoru: 6 ses ve 9 duygu, bu bilgisayarda çalışıyor.':'Piper motoru: tarayıcıda çalışır. Duygu, hız ve perde desteklemediği için kapalıdır. İlk kullanımda her ses için büyük bir model indirilir.';
@@ -32,15 +32,16 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 async function dene(p){for(let n=1;;n++){try{return await(motor==='seslen'?seslen(p):piper(p.text))}
  catch(e){if(dur_||n===3)throw e;worker?.terminate();worker=null;durum(`Hata, yeniden deneniyor (${n}/2)`);await bekle(1000*n)}}}
 $('uret').onclick=async()=>{
- const liste=parcala($('metin').value,$('ton').value);if(!liste.length)return durum('Önce bir metin yazın.');
- const k=JSON.stringify([liste,...['ses','yogunluk','hiz','perde','dur','seviye'].map(i=>$(i).value)]);
+ const ek={gul:$('gul').files[0],agla:$('agla').files[0]};
+ const liste=parcala($('metin').value,$('ton').value).filter(p=>!p.efekt||ek[p.efekt]);if(!liste.length)return durum('Önce bir metin yazın.');
+ const k=JSON.stringify([liste,Object.values(ek).map(x=>x&&[x.name,x.size,x.lastModified]),...['ses','yogunluk','hiz','perde','dur','seviye'].map(i=>$(i).value)]);
  if(k!==anahtar||bitti){anahtar=k;parcalarPcm=[];tepe=[];bitti=false}
  dur_=false;$('uret').disabled=true;$('durdur').disabled=false;$('wav').disabled=$('mp3').disabled=true;
  hz=motor==='seslen'?24000:22050;const ctx=new OfflineAudioContext(1,1,hz),g=$('seviye').value/100;let son='';
  try{for(let i=parcalarPcm.length;i<liste.length;i++){if(dur_)throw new Error('Durduruldu');
-   durum(`Seslendiriliyor: ${i+1}/${liste.length}`);const p=liste[i],b=await dene(p);
-   const f=(await ctx.decodeAudioData(await b.arrayBuffer())).getChannelData(0);
-   const es=i<liste.length-1?Math.round(hz*$('dur').value*(p.par?2:1)/1000):0,d=new Int16Array(f.length+es);let m=0;
+   durum(`Seslendiriliyor: ${i+1}/${liste.length}`);const p=liste[i],b=p.sessiz?null:p.efekt?ek[p.efekt]:await dene(p);
+   const f=b?(await ctx.decodeAudioData(await b.arrayBuffer())).getChannelData(0):new Float32Array(Math.round(hz*p.sessiz/1000));
+   const es=p.text&&i<liste.length-1?Math.round(hz*$('dur').value*(p.par?2:1)/1000):0,d=new Int16Array(f.length+es);let m=0;
    f.forEach((v,j)=>{const x=Math.max(-1,Math.min(1,v*g));d[j]=x*32767;m=Math.max(m,Math.abs(x))});
    parcalarPcm.push(new Blob([d]));tepe.push(m)}
   bitti=true;son='Hazır. Bu ses yapay zekâ ile üretildi.'
