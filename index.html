@@ -19,6 +19,10 @@ audio,canvas{display:block;width:100%}canvas{height:80px}
 #isaretler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#isaretler button{width:auto;margin:0}
 </style></head><body>
 <h1>BoardBlog AI Voice Studio</h1><p id="motor">Motor denetleniyor…</p>
+<section style="border:2px solid var(--a);border-radius:8px;padding:12px;margin-bottom:16px"><h2>Örnek sesle okuma</h2>
+<p><a href="https://github.com/immaculate-tr/cdn/edit/main/metin.txt">Metni GitHub’da yazın</a>. İlk satır ses adı olsun (ses: hasan). Kaydettikten sonra ses birkaç dakika içinde burada yenilenir. Yapay zekâ sesidir.</p>
+<audio id="uretilen" controls></audio><p><a href="uretilen/ses.mp3" download>MP3 indir</a> · <a href="uretilen/ses.wav" download>WAV indir</a></p>
+<script>document.getElementById('uretilen').src='uretilen/ses.mp3?t='+Date.now()</script></section>
 <main><section>
 <p>Yazınızı yapıştırmanız yeterli, ton otomatik tahmin edilir. Bir satırın duygusunu kendiniz seçmek için imleci o satıra koyup düğmeye dokunun. Duygular yalnız Seslen motorunda duyulur.</p>
 <div id="isaretler"><button type="button" data-e="[NEŞELİ] ">Neşeli</button><button type="button" data-e="[ÜZGÜN] ">Üzgün</button><button type="button" data-e="[HEYECANLI] ">Heyecanlı</button><button type="button" data-e="[MERAKLI] ">Meraklı</button><button type="button" data-e="[KIZGIN] ">Kızgın</button><button type="button" data-e="[FISILTI] ">Fısıltı</button><button type="button" data-e="[GÜLEREK] ">Gülerek</button></div>
