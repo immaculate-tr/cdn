@@ -71,4 +71,6 @@ const db=new Promise((ok,no)=>{const r=indexedDB.open('studyo',1);r.onupgradenee
 for(const id of['gul','agla']){
  db.then(d=>{const r=d.transaction('ses').objectStore('ses').get(id);r.onsuccess=()=>{if(r.result&&!kayit[id]){kayit[id]=r.result;$(id+'Ad').textContent='Kayıtlı: '+r.result.name}}}).catch(()=>{});
  $(id).onchange=()=>{const f=$(id).files[0];if(!f)return;kayit[id]=f;$(id+'Ad').textContent='Kayıtlı: '+f.name;db.then(d=>d.transaction('ses','readwrite').objectStore('ses').put(f,id)).catch(()=>{})}}
+$('isaretler').onclick=e=>{const t=e.target.dataset.e;if(!t)return;const m=$('metin'),i=m.value.lastIndexOf('\n',m.selectionStart-1)+1,eski=m.value.slice(i).match(/^\[[^\]\n]+\] ?/);
+ m.setRangeText(t,i,i+(eski?eski[0].length:0),'end');m.focus();m.oninput()};
 navigator.serviceWorker?.register('sw.js');basla();
