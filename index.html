@@ -16,9 +16,12 @@ audio,canvas{display:block;width:100%}canvas{height:80px}
 @media (min-width:481px){body{padding:20px}h1{font-size:1.9rem}.g{grid-template-columns:repeat(2,1fr)}button{width:auto;margin-right:8px}}
 /* Masaüstü: 783 px ve üzeri */
 @media (min-width:783px){body{max-width:1200px;padding:28px}main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}textarea{min-height:26rem}aside .g{grid-template-columns:1fr}}
+#isaretler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#isaretler button{width:auto;margin:0}
 </style></head><body>
 <h1>BoardBlog AI Voice Studio</h1><p id="motor">Motor denetleniyor…</p>
 <main><section>
+<p>Yazınızı yapıştırmanız yeterli, ton otomatik tahmin edilir. Bir satırın duygusunu kendiniz seçmek için imleci o satıra koyup düğmeye dokunun. Duygular yalnız Seslen motorunda duyulur.</p>
+<div id="isaretler"><button type="button" data-e="[NEŞELİ] ">Neşeli</button><button type="button" data-e="[ÜZGÜN] ">Üzgün</button><button type="button" data-e="[HEYECANLI] ">Heyecanlı</button><button type="button" data-e="[MERAKLI] ">Meraklı</button><button type="button" data-e="[KIZGIN] ">Kızgın</button><button type="button" data-e="[FISILTI] ">Fısıltı</button><button type="button" data-e="[GÜLEREK] ">Gülerek</button></div>
 <textarea id="metin" rows="9" aria-label="Seslendirilecek metin" placeholder="Metninizi yazın. Seslen motorunda satıra [ÜZGÜN] gibi bir işaret ekleyebilirsiniz."></textarea>
 <div id="say">0 karakter</div><input type="file" id="dosya" accept=".txt,.md" aria-label="Dosyadan yükle"> <button id="temizle">Metni temizle</button>
 </section><aside>
