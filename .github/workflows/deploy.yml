@@ -1,5 +1,6 @@
 name: deploy
-on: {push: {branches: [main]}}
+on: {push: {branches: [main], paths-ignore: [metin.txt]}}
+concurrency: {group: pages, cancel-in-progress: false}
 permissions: {contents: read, pages: write, id-token: write}
 jobs:
   deploy:
