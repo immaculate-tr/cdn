@@ -1,23 +1,13 @@
-BOARDBLOG SES STÜDYOSU — PREMIUM TARAYICI SÜRÜMÜ
+BOARDBLOG SES STÜDYOSU
 
-Bu paket Colab bağımlılığını kaldırır. Colab not defteri, Colab bağlantısı ve geçici tünel kullanılmaz.
+KURULUM (telefonla)
+1. Zip'i açın.
+2. GitHub'da cdn deposunu açın > Add file > Upload files > index.html > Commit changes.
+3. Depodaki BoardBlog_Ses.ipynb dosyasını silebilirsiniz; artık kullanılmıyor.
+4. Birkaç dakika sonra siteyi yenileyin.
 
-KURULUM
-1. index.html dosyasını GitHub Pages veya HTTPS destekleyen statik web alanınıza yükleyin.
-2. Sayfayı açın, metni girin ve ses profilini seçin.
-3. Seslendirmeyi başlatın. İlk kullanımda Piper ses modeli internetten indirilir; ilk açılış biraz sürebilir.
-4. Ses hazır olduğunda dinleyin veya MP3/WAV indirin.
+KULLANIM
+Ses seçin, düz metni yapıştırın, "Seslendirmeyi başlat" deyin.
 
-ÖZELLİKLER
-- Tarayıcı içinde çalışan Piper TTS motoru; API veya Colab oturumu gerekmez.
-- Türkçe metin ve geniş duygu/ifade sözlüğü.
-- Seçilen ses profili, perde ve konuşma hızı ses boyunca sabit tutulur.
-- 7 saniyelik renkli hazırlık geri sayımı.
-- WAV/MP3 çıktısı ve tarayıcı içi yerel kayıt arşivi.
-- Mobil, tablet ve masaüstü uyumlu arayüz.
-
-ÖNEMLİ SINIRLAMA
-Bu sürüm gerçek insan performansını veya profesyonel oyuncu düzeyinde duygu aktarımını garanti etmez. Duygu sözlüğü metni sınıflandırır; tarayıcıdaki Piper modeli desteklediği ölçüde doğal konuşma üretir. Duygular arası perde/hız değiştirilmediğinden ses kimliği daha tutarlı kalır. İlk model indirme ve ses üretim süresi cihazınıza ve internetinize bağlıdır.
-
-ETİK
-Üretilen sesi yapay zekâ sesi olarak belirtin. Gerçek kişileri taklit etmek veya dinleyiciyi yanıltmak için kullanmayın.
+NOT
+Üretilen ses yapay zekâ sesidir. Kadın ve çocuk sesleri erkek modellerinden üretilir.
