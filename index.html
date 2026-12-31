@@ -1,40 +1,61 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BoardBlog AI Voice Studio</title><link rel="manifest" href="manifest.json">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoardBlog Ses Stüdyosu | Türkçe Yapay Zekâ Seslendirme</title>
+<meta name="description" content="Türkçe yazıyı yapay zekâ sesiyle seslendirin, dinleyin, MP3 veya WAV indirin.">
+<link rel="canonical" href="https://immaculate-tr.github.io/cdn/">
+<meta property="og:title" content="BoardBlog Ses Stüdyosu"><meta property="og:description" content="Türkçe yapay zekâ seslendirme."><meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BoardBlog Ses Stüdyosu","inLanguage":"tr","applicationCategory":"MultimediaApplication"}</script>
 <style>
-:root{color-scheme:light dark;--a:#e0a100}
-*{box-sizing:border-box;min-width:0}
-body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;padding:12px;overflow-wrap:anywhere}
-h1{font-size:1.45rem;line-height:1.2;border-bottom:6px solid var(--a);padding-bottom:8px}
-textarea,select,input,button{font:inherit;max-width:100%}
-textarea,select{width:100%;padding:.5rem}textarea{resize:vertical;min-height:14rem}
-.g{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
-input[type=range],input[type=file]{width:100%;min-height:44px}
-button{min-height:44px;padding:.5rem 1rem;width:100%;margin-bottom:8px}summary{min-height:44px;padding-top:10px}
-#uret{background:var(--a);border:0;border-radius:6px;color:#000;font-weight:700}
-audio,canvas{display:block;width:100%}canvas{height:80px}
-:disabled{opacity:.45}
-/* Tablet: 481-782 px */
-@media (min-width:481px){body{padding:20px}h1{font-size:1.9rem}.g{grid-template-columns:repeat(2,1fr)}button{width:auto;margin-right:8px}}
-/* Masaüstü: 783 px ve üzeri */
-@media (min-width:783px){body{max-width:1200px;padding:28px}main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}textarea{min-height:26rem}aside .g{grid-template-columns:1fr}}
-#isaretler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#isaretler button{width:auto;margin:0}
-</style></head><body>
-<h1>BoardBlog AI Voice Studio</h1><p id="motor">Motor denetleniyor…</p>
-<section style="border:2px solid var(--a);border-radius:8px;padding:12px;margin-bottom:16px"><h2>Örnek sesle okuma</h2>
-<p><a href="https://github.com/immaculate-tr/cdn/edit/main/metin.txt">Metni GitHub’da yazın</a>. İlk satır ses adı olsun (ses: hasan). Kaydettikten sonra ses birkaç dakika içinde burada yenilenir. Yapay zekâ sesidir.</p>
-<audio id="uretilen" controls></audio><p><a href="uretilen/ses.mp3" download>MP3 indir</a> · <a href="uretilen/ses.wav" download>WAV indir</a></p>
-<script>document.getElementById('uretilen').src='uretilen/ses.mp3?t='+Date.now()</script></section>
-<main><section>
-<p>Yazınızı yapıştırmanız yeterli, ton otomatik tahmin edilir. Bir satırın duygusunu kendiniz seçmek için imleci o satıra koyup düğmeye dokunun. Duygular yalnız Seslen motorunda duyulur.</p>
-<div id="isaretler"><button type="button" data-e="[NEŞELİ] ">Neşeli</button><button type="button" data-e="[ÜZGÜN] ">Üzgün</button><button type="button" data-e="[HEYECANLI] ">Heyecanlı</button><button type="button" data-e="[MERAKLI] ">Meraklı</button><button type="button" data-e="[KIZGIN] ">Kızgın</button><button type="button" data-e="[FISILTI] ">Fısıltı</button><button type="button" data-e="[GÜLEREK] ">Gülerek</button></div>
-<textarea id="metin" rows="9" aria-label="Seslendirilecek metin" placeholder="Metninizi yazın. Seslen motorunda satıra [ÜZGÜN] gibi bir işaret ekleyebilirsiniz."></textarea>
-<div id="say">0 karakter</div><input type="file" id="dosya" accept=".txt,.md" aria-label="Dosyadan yükle"> <button id="temizle">Metni temizle</button>
-</section><aside>
-<div class="g"><label>Ses<select id="ses"></select></label><label>Anlatım ön ayarı<select id="tarz"></select></label><label>Konuşma hızı<select id="hiz"><option value="0.7">Çok yavaş</option><option value="0.85">Yavaş</option><option value="1" selected>Normal</option><option value="1.25">Hızlı</option><option value="1.6">Çok hızlı</option></select></label><label>Duygu<select id="ton"></select></label></div>
-<details><summary>Gelişmiş ayarlar</summary><div class="g">
-<label>Duygu yoğunluğu<input type="range" id="yogunluk" max="100" value="100"></label><label>Perde<input type="range" id="perde" min="0.85" max="1.15" step="0.01" value="1"></label><label>Duraklama (ms)<input type="range" id="dur" max="1000" value="250"></label><label>Gülme sesi (kendi kaydınız)<input type="file" id="gul" accept="audio/*"><small id="gulAd"></small></label><label>Ağlama sesi (kendi kaydınız)<input type="file" id="agla" accept="audio/*"><small id="aglaAd"></small></label><label>Ses seviyesi<input type="range" id="seviye" max="150" value="100"></label></div></details>
-<details open><summary>Örnek sesler</summary><p>Örnekler dinlemek içindir. Piper motoru yazınızı bu seslerle okuyamaz. Örnekler yapay zekâ sesidir (Seslen, CC BY-SA 4.0).</p><div id="ornekler"></div></details>
-<p><button id="uret">Seslendir</button> <button id="durdur" disabled>Durdur</button></p><p id="durum" role="status"></p>
-<canvas id="dalga" width="700" height="80"></canvas><audio id="oynat" controls></audio>
-<p><button id="wav" disabled>WAV indir</button> <button id="mp3" disabled>MP3 indir</button></p>
-</aside></main>
-<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script><script type="module" src="js/app.js?v=10"></script></body></html>
+:root{color-scheme:light dark;--z:#f4f3f8;--k:#fff;--y:#17141f;--c:#dcd8e6;--a:#6d3df0}
+@media(prefers-color-scheme:dark){:root{--z:#100e16;--k:#1b1824;--y:#f1eff7;--c:#353044;--a:#8b64ff}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--z);color:var(--y);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1{font-size:1.4rem;display:flex;gap:10px;align-items:center}h1 svg{color:var(--a)}
+.k{background:var(--k);border:1px solid var(--c);border-radius:18px;padding:16px;margin-bottom:12px}
+textarea,input{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--c);border-radius:12px;padding:12px}textarea{min-height:13rem;resize:vertical}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px}fieldset input{position:absolute;opacity:0;width:1px}
+fieldset span{display:block;border:1px solid var(--c);border-radius:99px;padding:8px 16px}:checked+span{background:var(--a);border-color:var(--a);color:#fff}:focus-visible+span{outline:2px solid var(--y)}
+button,a.b{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--c);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:600;text-decoration:none}
+#uret{background:var(--a);border:0;color:#fff}button:disabled{opacity:.5}[hidden]{display:none!important}
+#sayac{width:140px;margin:auto;display:block}audio{width:100%}svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#sayac{height:140px}
+</style></head><body><main>
+<h1><svg viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></svg>BoardBlog Ses Stüdyosu</h1>
+<details class="k" id="ayar"><summary>Site sahibi anahtarı</summary><p>GitHub anahtarı yalnız bu tarayıcıda saklanır.</p><input id="anahtar" type="password" autocomplete="off" aria-label="GitHub anahtarı"><button id="kaydet"><svg viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>Kaydet (boşsa siler)</button></details>
+<div class="k"><textarea id="metin" maxlength="20000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın. Duygu yazıdan otomatik tahmin edilir."></textarea>
+<fieldset aria-label="Ses tipi"><label><input type="radio" name="ses" value="kadin" checked><span>Kadın</span></label><label><input type="radio" name="ses" value="erkek"><span>Erkek</span></label><label><input type="radio" name="ses" value="kiz"><span>Kız</span></label><label><input type="radio" name="ses" value="cocuk"><span>Çocuk (efekt)</span></label><label><input type="radio" name="ses" value="yasli"><span>Yaşlı (efekt)</span></label></fieldset>
+<button id="uret"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Seslendir</button></div>
+<div class="k" id="bekle" hidden><svg id="sayac" viewBox="0 0 120 120" style="stroke-width:8"><circle cx="60" cy="60" r="52" opacity=".15"/><circle id="halka" cx="60" cy="60" r="52" stroke="var(--a)" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/><text id="sure" x="60" y="69" text-anchor="middle" fill="currentColor" stroke="none" font-size="28"></text></svg></div>
+<p id="durum" role="status"></p>
+<div class="k" id="sonuc" hidden><audio id="oynat" controls></audio><a class="b" data-t="mp3"></a><a class="b" data-t="wav"></a></div>
+<p><small>Üretilen ses yapay zekâ sesidir. Geri sayım tahminidir.</small></p></main>
+<script>
+const R='https://api.github.com/repos/immaculate-tr/cdn',$=i=>document.getElementById(i);let dal,urls=[];
+navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(x=>x.scope.includes('/cdn')&&x.unregister()));
+const oku=()=>{try{return localStorage.getItem('anahtar')||''}catch{return $('anahtar').value}};
+$('anahtar').value=oku();$('ayar').open=!oku();
+$('kaydet').onclick=()=>{try{localStorage.setItem('anahtar',$('anahtar').value.trim())}catch{}$('ayar').open=false};
+const api=(yol,o={})=>fetch(R+yol,{cache:'no-store',...o,headers:{Authorization:'Bearer '+oku(),Accept:o.ham?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+const sil=async()=>{if(!dal)return;const d=dal;const r=await api('/git/refs/heads/'+d,{method:'DELETE'});if(r.ok){dal=null;$('durum').textContent='İndirildi ve ses depodan silindi.'}else $('durum').textContent='Ses depodan silinemedi ('+r.status+').'};
+const bekle=ms=>new Promise(r=>setTimeout(r,ms));
+$('uret').onclick=async()=>{const metin=$('metin').value.trim();
+ if(!oku()){$('ayar').open=true;return $('durum').textContent='Önce anahtarı girin.'}
+ if(!metin)return $('durum').textContent='Önce yazı girin.';
+ $('uret').disabled=true;$('sonuc').hidden=true;let t;
+ try{await sil();const id=Date.now().toString(36),bas=Date.now();
+  let tahmin=Math.round(150+metin.length/15);
+  const r=await api('/actions/workflows/seslendir.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{metin,ses:document.querySelector('[name=ses]:checked').value,id}})});
+  if(!r.ok)throw Error('İş başlatılamadı ('+r.status+'). Anahtarı ve seslendir.yml dosyasını kontrol edin.');
+  $('bekle').hidden=false;$('durum').textContent='Ses hazırlanıyor…';
+  t=setInterval(()=>{const g=(Date.now()-bas)/1000,k=Math.max(0,Math.ceil(tahmin-g));$('sure').textContent=k?Math.floor(k/60)+':'+String(k%60).padStart(2,'0'):'az kaldı';$('halka').style.strokeDashoffset=Math.min(99,g/tahmin*100)},500);
+  let mp3;for(;;){await bekle(6000);
+   const c=await api('/contents/ses.mp3?ref=ses-'+id,{ham:1});if(c.ok){mp3=await c.blob();break}
+   const l=await(await api('/actions/runs?event=workflow_dispatch&per_page=10')).json();
+   const is=l.workflow_runs?.find(x=>x.display_title==='ses '+id);
+   if(is?.conclusion&&is.conclusion!=='success')throw Error('Üretim başarısız. Actions sekmesindeki seslendir kaydına bakın.');
+   if(Date.now()-bas>36e5)throw Error('Süre aşıldı.')}
+  const w=await api('/contents/ses.wav?ref=ses-'+id,{ham:1});if(!w.ok)throw Error('WAV alınamadı.');
+  const wav=await w.blob();dal='ses-'+id;urls.forEach(URL.revokeObjectURL);
+  urls=[URL.createObjectURL(new Blob([mp3],{type:'audio/mpeg'})),URL.createObjectURL(new Blob([wav],{type:'audio/wav'}))];
+  $('oynat').src=urls[0];document.querySelectorAll('a.b').forEach((a,i)=>{a.href=urls[i];a.download='ses.'+a.dataset.t;a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>'+a.dataset.t.toUpperCase()+' indir';a.onclick=sil});
+  $('sonuc').hidden=false;$('durum').textContent='Hazır. İndirince depodan silinir.'
+ }catch(e){$('durum').textContent=e.message}
+ clearInterval(t);$('bekle').hidden=true;$('uret').disabled=false};
+</script></body></html>

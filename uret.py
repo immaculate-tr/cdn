@@ -1,38 +1,24 @@
-# metin.txt -> uretilen/ses.wav ve ses.mp3 (Pocket TTS Turkish, işlemcide)
 import os, re, numpy as np, soundfile as sf
 from pocket_tts_turkish import TurkishTTS
-
-DUYGU = {"NEŞELİ":"mutlu","MUTLU":"mutlu","GÜLEREK":"mutlu","COŞKULU":"mutlu","HEYECANLI":"mutlu","ÜZGÜN":"üzgün",
-         "KIZGIN":"kızgın","ŞAŞKIN":"şaşkın","SAKİN":"sakin","DÜŞÜNCELİ":"sakin","ROMANTİK":"sakin"}
-
-def tahmin(s):
-    k = s.lower()
-    if re.search("maalesef|üzgün|özlü|ağla", k): return "üzgün"
-    if re.search("beklemiyordum|inanamıyorum|ne oldu", k): return "şaşkın"
-    if re.search("öfke|rezalet|yeter artık", k): return "kızgın"
-    if "!" in s: return "mutlu"
-    return None
-
-satirlar = [s.strip() for s in open("metin.txt", encoding="utf-8") if s.strip()]
-ses_adi = "female_1"
-if satirlar and satirlar[0].lower().startswith("ses:"):
-    ses_adi = satirlar.pop(0).split(":", 1)[1].strip()
-if not satirlar: raise SystemExit("metin.txt içinde okunacak yazı yok.")
-
+# ses, perde çarpanı (çocuk ve yaşlı: hazır sesten efektle)
+SES = {"kadin":("female_2",1),"kiz":("female_1",1),"erkek":("male_1",1),"cocuk":("female_1",1.18),"yasli":("male_1",0.9)}
+def duygu(s):
+    k = s.replace("I","ı").replace("İ","i").lower()
+    for desen, d in [("maalesef|üzgün|özlü|ağla|kaybettik|😢|😭","üzgün"),("beklemiyordum|inanamıyorum|ne oldu|şaşır","şaşkın"),
+                     ("öfke|rezalet|yeter artık","kızgın"),("huzur|sakin|derin bir nefes|romantik","sakin"),("!|harika|mutlu|gülelim|haha|😂","mutlu")]:
+        if re.search(desen, k): return d
+ses, perde = SES[os.environ.get("SES","kadin")]
+cumleler = [c.strip() for c in re.findall(r"[^.!?…\n]+[.!?…]*", os.environ["METIN"])]
 tts = TurkishTTS.from_pretrained(device="cpu")
-dosyalar = {os.path.splitext(f)[0]: os.path.join("ornekler", f) for f in os.listdir("ornekler") if f.lower().endswith((".wav", ".mp3"))}
-ses = tts.voice_from_file(dosyalar[ses_adi]) if ses_adi in dosyalar else ses_adi
-
 parcalar = []
-for satir in satirlar:
-    e = re.match(r"\[(.+?)\]\s*", satir)
-    duygu = (DUYGU.get(e.group(1).strip()) if e else None) or tahmin(satir)
-    soz = re.sub(r"\[[^\]]*\]|[\U0001F000-\U0001FAFF]", "", satir).strip()
-    if not soz: continue
-    ek = {"emotion": duygu} if duygu else {}
-    parcalar += [tts.generate(soz, voice=ses, **ek), np.zeros(int(tts.sample_rate * 0.4), dtype="float32")]
-
-os.makedirs("uretilen", exist_ok=True)
+for c in cumleler:
+    soz = re.sub(r"\[[^\]]*\]|[\U0001F000-\U0001FAFF]", "", c).strip()
+    if not re.search(r"\w", soz): continue
+    d = duygu(c)
+    a = tts.generate(soz, voice=ses, **({"emotion": d} if d else {}))
+    if perde != 1: a = np.interp(np.arange(0, len(a), perde), np.arange(len(a)), a).astype("float32")
+    parcalar += [a, np.zeros(int(tts.sample_rate*0.3), dtype="float32")]
+if not parcalar: raise SystemExit("Okunacak yazı yok")
+os.makedirs("cikti", exist_ok=True)
 tum = np.concatenate(parcalar)
-sf.write("uretilen/ses.wav", tum, tts.sample_rate)
-sf.write("uretilen/ses.mp3", tum, tts.sample_rate)
+sf.write("cikti/ses.mp3", tum, tts.sample_rate); sf.write("cikti/ses.wav", tum, tts.sample_rate)
