@@ -39,6 +39,7 @@ def seslendir(i: Istek):
         raise HTTPException(400, "Geçersiz ses veya duygu")
     parcalar = []
     with kilit:
+        i.metin = re.sub(r"\[nefes\]", " … ", i.metin)
         for bolum in re.split(r"(\[duraklama(?:\s+\d+(?:[.,]\d+)?)?\])", i.metin):
             d = re.fullmatch(r"\[duraklama(?:\s+([\d.,]+))?\]", bolum)
             if d:

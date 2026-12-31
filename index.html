@@ -18,7 +18,7 @@ main{width:min(100% - 32px,1040px);margin:0 auto;padding:34px 0 60px}.top{displa
 <section class="panel"><div class="sectionhead"><span class="sectionicon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></span><div><h2>Metin içeriği</h2><p>Seslendirmek istediğiniz metni girin.</p></div></div>
 <textarea id="metin" aria-label="Seslendirilecek yazı" placeholder="Metninizi buraya yazın veya yapıştırın…"></textarea><div class="meta"><span>Türkçe metin desteği</span><span id="karakter">0 karakter</span></div>
 <div class="sectionhead" style="margin-top:24px"><span class="sectionicon"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8v8M19 8v8M2 10v4M22 10v4"/></svg></span><div><h2>Ses karakteri</h2><p>Seslendirme için bir ses profili seçin.</p></div></div>
-<fieldset class="voicegrid" aria-label="Ses seçimi"><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.3" data-ad="Kadın"><span>Kadın</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1" data-ad="Erkek" checked><span>Erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.42" data-ad="Çocuk"><span>Çocuk</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.18" data-ad="Yaşlı kadın"><span>Yaşlı kadın</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fettah-medium|0.87" data-ad="Yaşlı erkek"><span>Yaşlı erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1.4" data-ad="Erkek çocuk"><span>Erkek çocuk</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.5" data-ad="Kız çocuk"><span>Kız çocuk</span></label></fieldset>
+<fieldset class="voicegrid" aria-label="Ses seçimi"><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.3" data-ad="Kadın"><span>Kadın</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1" data-ad="Erkek" checked><span>Erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fettah-medium|1.08" data-ad="Genç erkek"><span>Genç erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.42" data-ad="Çocuk"><span>Çocuk</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.18" data-ad="Yaşlı kadın"><span>Yaşlı kadın</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fettah-medium|0.87" data-ad="Yaşlı erkek"><span>Yaşlı erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1.4" data-ad="Erkek çocuk"><span>Erkek çocuk</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.5" data-ad="Kız çocuk"><span>Kız çocuk</span></label></fieldset>
 <a id="colab" class="action" style="width:100%;margin-bottom:12px" target="_blank" rel="noopener" href="https://colab.research.google.com/github/immaculate-tr/cdn/blob/main/BoardBlog_Ses.ipynb">Gerçekçi duygulu sesleri aç</a>
 <div class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Duygu ipuçları metinden otomatik algılanır. Neşe, hüzün, heyecan, sakinlik, ciddiyet ve benzeri ifade profilleri hız, perde ve duraklama ayarlarına yansıtılır. Kadın ve çocuk sesleri, erkek ses modellerinin perdesi değiştirilerek üretilir. Duraklama eklemek için [duraklama 1] yazabilirsiniz.</span></div>
 <button id="uret" class="primary"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg> Seslendirmeyi başlat</button></section>
@@ -83,8 +83,11 @@ function hazirla(m){
   .replace(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g,(_,h,d)=>d==='00'?h:h+' '+(d[0]==='0'?'sıfır '+d[1]:d))}
 // Parça listesi: {m: metin, es: sonrasındaki sessizlik (sn)}
 function parcala(metin){
- const l=[],sure=metin.split(/(\[duraklama(?:\s+[\d.,]+)?\])/i);
+ // Nefes ve düşünme ifadelerini algılar
+ metin=metin.replace(/[\[(*]\s*(?:derin )?(?:nefes(?: alır| alıyor)?|iç çeker)\s*[\])*]/giu,'[nefes]').replace(/(?<!\p{L})h+[ıi]*m{2,}(?!\p{L})[.,…]*/giu,'Hımm…');
+ const l=[],sure=metin.split(/(\[duraklama(?:\s+[\d.,]+)?\]|\[nefes\])/i);let nefesli=false;
  for(const b of sure){
+  if(/^\[nefes\]$/i.test(b)){nefesli=true;continue}
   const d=b.match(/^\[duraklama(?:\s+([\d.,]+))?\]$/i);
   if(d){if(l.length)l.at(-1).es+=Math.min(10,parseFloat((d[1]||'0.8').replace(',','.'))||.8);continue}
   for(const satir of b.split(/\n+/)){
@@ -94,9 +97,12 @@ function parcala(metin){
     while(c.length>220){const p=c.slice(0,220);let i=Math.max(p.lastIndexOf(', '),p.lastIndexOf('; '),p.lastIndexOf(': '));
      if(i<60)i=p.lastIndexOf(' ');if(i<1)i=219;
      l.push({m:c.slice(0,i+1).trim(),es:.14});c=c.slice(i+1).trim()}
-    if(/[\p{L}\d]/u.test(c))l.push({m:c,es:/…$/.test(c)?.6:.34})}
+    if(/[\p{L}\d]/u.test(c)){l.push({m:c,es:/…$/.test(c)?.6:.34,nefes:nefesli||c.length>150});nefesli=false}}
    if(l.length>once)l.at(-1).es=Math.max(l.at(-1).es,.55)}}
  return l}
+// Yumuşak nefes sesi (süzülmüş gürültü)
+function nefes(){const y=new Float32Array(Math.round(HZ*.42));let a=0,b=0;
+ for(let i=0;i<y.length;i++){a+=(Math.random()*2-1-a)*.25;b+=(a-b)*.04;y[i]=(a-b)*.09*Math.sin(Math.PI*i/y.length)**2}return y}
 // Modelin baş/son boşluğunu kırpar, tık sesini önlemek için kenarları yumuşatır
 function kirp(x){let a=0,b=x.length-1;while(a<b&&Math.abs(x[a])<.008)a++;while(b>a&&Math.abs(x[b])<.008)b--;
  const y=x.slice(Math.max(0,a-220),Math.min(x.length,b+880)),n=Math.min(110,y.length>>1);
@@ -136,6 +142,7 @@ dugme.onclick=async()=>{
    const blob=await Promise.race([uret(c[i].m,ses),new Promise((_,no)=>vazgec=()=>no(Error('iptal')))]);
    const ham=(await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
    if(iptal)throw Error('iptal');
+   if(c[i].nefes)par.push(nefes());
    par.push(isle(kirp(ham),ton*profil.perde,profil.hiz),new Float32Array(Math.round(HZ*c[i].es*profil.bek)));
    bas??=Date.now();const kalan=i?Math.ceil((Date.now()-bas)/i*(c.length-i-1)/1000):null;
    $('halka').style.strokeDashoffset=100-(i+1)/c.length*100;$('sure').textContent=kalan===null?'%'+Math.round(100/c.length):kalan+' sn';
