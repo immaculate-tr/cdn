@@ -1,6 +1,8 @@
 BOARDBLOG SES STÜDYOSU
 
-GERÇEKÇİ VE DUYGULU SESLER (telefonla)
+GERÇEKÇİ VE DUYGULU SESLER
+index.html ve BoardBlog_Ses.ipynb dosyalarını cdn deposuna yükleyin, sitede "Gerçekçi duygulu sesleri aç" düğmesine dokunup 4. adımdan devam edin.
+Düğme çalışmazsa elle:
 1. Zip'i açın.
 2. Tarayıcıda colab.research.google.com adresine girin, Google hesabınızla oturum açın.
 3. "Yükle (Upload)" bölümünden BoardBlog_Ses.ipynb dosyasını seçin.
