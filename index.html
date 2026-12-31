@@ -103,8 +103,8 @@ function kirp(x){let a=0,b=x.length-1;while(a<b&&Math.abs(x[a])<.008)a++;while(b
 // Perde "p" kat, konuşma hızı "hiz" kat
 function isle(ham,p,hiz){const f=hizlandir(ham,hiz/p,HZ),y=new Float32Array(Math.floor(f.length/p));
  for(let j=0;j<y.length;j++){const q=j*p,k=q|0;y[j]=f[k]+((f[k+1]??f[k])-f[k])*(q-k)}return y}
-function wav(d){const h=new DataView(new ArrayBuffer(44)),y=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0))),n=d.length*2;
- y(0,'RIFF');h.setUint32(4,36+n,true);y(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,HZ,true);h.setUint32(28,HZ*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);y(36,'data');h.setUint32(40,n,true);return new Blob([h,d],{type:'audio/wav'})}
+function wav(d,hz=HZ){const h=new DataView(new ArrayBuffer(44)),y=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0))),n=d.length*2;
+ y(0,'RIFF');h.setUint32(4,36+n,true);y(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,hz,true);h.setUint32(28,hz*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);y(36,'data');h.setUint32(40,n,true);return new Blob([h,d],{type:'audio/wav'})}
 const vt=new Promise((ok,no)=>{const r=indexedDB.open('seskayit',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const islem=async(mod,f)=>{const db=await vt;return new Promise((ok,no)=>{const t=db.transaction('k',mod),r=f(t.objectStore('k'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
 let adresler=[];
@@ -149,4 +149,50 @@ dugme.onclick=async()=>{
   try{await islem('readwrite',d=>d.add({ad,metin:c.map(x=>x.m).join(' ').slice(0,90),tarih:Date.now(),mp3,wav:w}));navigator.storage?.persist?.();await listele()}catch{$('durum').textContent='Ses hazır ama arşive kaydedilemedi. Lütfen indirin.'}
  }catch(e){$('durum').textContent=iptal?'Seslendirme iptal edildi.':'Seslendirilemedi: '+e.message;durdur()}
  calisiyor=false;kilit(false);dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
+</script>
+<script>
+// Seslen sunucusu varsa gerçek sesler ve duygular açılır; yoksa tarayıcı sesleri kalır.
+(async()=>{
+ const q=new URLSearchParams(location.search).get('sunucu');
+ let kok=(q||location.origin).replace(/\/+$/,'');
+ if(!/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost|192\.168\.|10\.)/.test(kok))return;
+ try{const r=await fetch(kok+'/api/saglik');if((await r.json()).motor!=='seslen')return}
+ catch{if(q)$('durum').textContent='Ses sunucusuna ulaşılamadı. Tarayıcı sesleri kullanılıyor.';return}
+ if(!dugme.innerHTML.includes('<svg'))return;
+ const kutu=document.querySelector('.voicegrid');
+ kutu.innerHTML=[['ayse','Kadın'],['zeynep','Genç kız'],['fatma','Yaşlı kadın'],['emre','Genç erkek'],['hasan','Yaşlı erkek'],['koca','Masal devi']]
+  .map(([v,a],i)=>`<label class="voice"><input type="radio" name="ses" value="${v}" data-ad="${a}" ${i?'':'checked'}><span>${a}</span></label>`).join('');
+ kutu.insertAdjacentHTML('afterend','<label style="display:block;margin-bottom:15px">Duygu <select id="ton" style="width:100%;min-height:47px;border-radius:12px;background:#0c1727;color:#edf3ff;border:1px solid #34455e;padding:0 12px;font:inherit">'+
+  [['otomatik','Otomatik (cümleye göre)'],['notr','Doğal'],['neseli','Neşeli'],['heyecan','Heyecanlı'],['uzgun','Üzgün'],['kizgin','Kızgın'],['merak','Meraklı'],['uyari','Uyarı'],['ozur','Özür dileyen'],['fisilti','Fısıltı']].map(([v,a])=>`<option value="${v}">${a}</option>`).join('')+'</select></label>');
+ document.querySelector('.hint span').textContent='Seslen yapay zekâ sesleri etkin. Metin '+new URL(kok).host+' adresindeki sunucuda işlenir. Ara vermek için [duraklama 1] yazın.';
+ document.querySelector('.pill').textContent='Seslen sesleri';
+ document.querySelector('.fineprint').textContent='Üretilen ses yapay zekâ sesidir. Gerçek bir kişiyi taklit etmek veya yanıltmak için kullanmayın. Model: seslen-tts (CC BY-SA 4.0).';
+ let kesici;
+ dugme.onclick=async()=>{
+  if(kesici)return kesici.abort();
+  const metin=$('metin').value.trim();if(!metin)return $('durum').textContent='Önce yazı girin.';
+  const sr=document.querySelector('[name=ses]:checked'),ton=$('ton').value;
+  // Uzun metni cümle sınırlarından en çok 600 karakterlik isteklere böl
+  const parcalar=[];for(const c of metin.match(/\[[^\]]*\]|[^.!?…\n\[]+[.!?…]*\s*|[\s\S]/g)){
+   const son=parcalar.length-1;
+   if(son>=0&&(parcalar[son]+c).length<=600)parcalar[son]+=c;else parcalar.push(...c.match(/[\s\S]{1,600}(?=\s|$)|[\s\S]{1,600}/g))}
+  kesici=new AbortController();dugme.textContent='Seslendirmeyi iptal et';$('sonuc').hidden=true;$('bekle').hidden=false;
+  try{const veri=[];
+   for(let i=0;i<parcalar.length;i++){
+    $('durum').textContent=`Seslendiriliyor: ${i+1}/${parcalar.length}`;$('sure').textContent='%'+Math.round(i/parcalar.length*100);$('halka').style.strokeDashoffset=100-i/parcalar.length*100;
+    if(!/[\p{L}\d]|\[duraklama/u.test(parcalar[i]))continue;
+    const r=await fetch(kok+'/api/seslendir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({metin:parcalar[i],ses:sr.value,ton}),signal:kesici.signal});
+    if(!r.ok)throw Error('Sunucu hatası '+r.status);
+    veri.push(new Int16Array((await r.arrayBuffer()).slice(44)))}
+   const tum=new Int16Array(veri.reduce((a,x)=>a+x.length,0));let o=0;for(const x of veri){tum.set(x,o);o+=x.length}
+   if(!tum.length)throw Error('Okunacak metin yok');
+   const w=wav(tum,24000);let mp3=null;
+   if(window.lamejs){const m=new lamejs.Mp3Encoder(1,24000,128),mp=[];for(let i=0;i<tum.length;i+=1152)mp.push(m.encodeBuffer(tum.subarray(i,i+1152)));mp.push(m.flush());mp3=new Blob(mp,{type:'audio/mpeg'})}
+   urls.forEach(URL.revokeObjectURL);urls=[];
+   document.querySelectorAll('#sonuc a.b').forEach(a=>{const v=a.dataset.t==='mp3'?mp3:w;a.hidden=!v;if(!v)return;const u=URL.createObjectURL(v);urls.push(u);a.href=u;a.download='ses.'+a.dataset.t;a.textContent=a.dataset.t.toUpperCase()+' indir'});
+   $('oynat').src=urls[0];$('sonuc').hidden=false;$('durum').textContent='Hazır.';
+   try{await islem('readwrite',d=>d.add({ad:sr.dataset.ad,metin:metin.slice(0,90),tarih:Date.now(),mp3,wav:w}));await listele()}catch{$('durum').textContent='Ses hazır ama arşive kaydedilemedi. Lütfen indirin.'}
+  }catch(e){$('durum').textContent=e.name==='AbortError'?'Seslendirme iptal edildi.':'Seslendirilemedi: '+e.message}
+  kesici=null;dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
+})();
 </script></body></html>

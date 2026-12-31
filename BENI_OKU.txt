@@ -1,0 +1,23 @@
+BOARDBLOG SES STÜDYOSU
+
+GERÇEKÇİ VE DUYGULU SESLER (telefonla)
+1. Zip'i açın.
+2. Tarayıcıda colab.research.google.com adresine girin, Google hesabınızla oturum açın.
+3. "Yükle (Upload)" bölümünden BoardBlog_Ses.ipynb dosyasını seçin.
+4. Oynat (▶) düğmesine bir kez dokunun ve birkaç dakika bekleyin.
+5. "Ses stüdyosunu aç" düğmesine dokunun. Ses ve duygu seçin, metni yazın, başlatın.
+   Colab sekmesini kapatmayın. Kapanırsa 4. adımı tekrarlayın; adres değişir.
+
+SİTENİZİ GÜNCELLEME (her zaman açık, temel sesler)
+GitHub'da cdn deposunu açın > Add file > Upload files > index.html > Commit changes.
+
+BİLMENİZ GEREKENLER
+- Sitedeki temel sesler daha yapaydır; duygulu sesler yalnız Colab açıkken çalışır.
+- Ücretsiz Colab geçici denemeler içindir ve web yayınını kısıtlar; oturum kesilebilir.
+- Üretilen sesin yapay zekâ sesi olduğunu belirtin. Kimseyi taklit etmek için kullanmayın.
+- Ses modeli: seslen-tts (CC BY-SA 4.0).
+
+DOSYALAR
+BoardBlog_Ses.ipynb  Telefonda çalıştıracağınız dosya
+index.html           Sitenize yükleyeceğiniz sayfa
+sunucu.py            İleride kalıcı bir sunucu kurmak isterseniz
