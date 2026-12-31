@@ -154,19 +154,25 @@ dugme.onclick=async()=>{
 <script>
 // Seslen sunucusu varsa gerçek sesler ve duygular açılır; yoksa tarayıcı sesleri kalır.
 (async()=>{
- const q=new URLSearchParams(location.search).get('sunucu');
+ let q=new URLSearchParams(location.search).get('sunucu'),kayitli=null;
+ try{kayitli=localStorage.getItem('sunucu')}catch{}
+ // Yalnız Colab tünelleri ve yerel ağ kabul edilir
+ const guvenli=a=>/^(https:\/\/[a-z0-9-]+\.trycloudflare\.com|http:\/\/(127\.0\.0\.1|localhost|192\.168\.[\d.]+|10\.[\d.]+)(:\d+)?)\/?$/.test(a);
+ if(q&&!guvenli(q))q=null;
+ q??=kayitli&&guvenli(kayitli)?kayitli:null;
  let kok=(q||location.origin).replace(/\/+$/,'');
  if(!/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost|192\.168\.|10\.)/.test(kok))return;
  try{const r=await fetch(kok+'/api/saglik');if((await r.json()).motor!=='seslen')return}
- catch{if(q)$('durum').textContent='Ses sunucusuna ulaşılamadı. Tarayıcı sesleri kullanılıyor.';return}
+ catch{if(q){$('durum').textContent='Gerçekçi ses oturumu kapalı. Temel sesler kullanılıyor.';try{localStorage.removeItem('sunucu')}catch{}}return}
  if(!dugme.innerHTML.includes('<svg'))return;
  $('colab').hidden=true;
+ if(q){try{localStorage.setItem('sunucu',kok)}catch{}history.replaceState(null,'',location.pathname)}
  const kutu=document.querySelector('.voicegrid');
  kutu.innerHTML=[['ayse','Kadın'],['zeynep','Genç kız'],['fatma','Yaşlı kadın'],['emre','Genç erkek'],['hasan','Yaşlı erkek'],['koca','Masal devi']]
   .map(([v,a],i)=>`<label class="voice"><input type="radio" name="ses" value="${v}" data-ad="${a}" ${i?'':'checked'}><span>${a}</span></label>`).join('');
  kutu.insertAdjacentHTML('afterend','<label style="display:block;margin-bottom:15px">Duygu <select id="ton" style="width:100%;min-height:47px;border-radius:12px;background:#0c1727;color:#edf3ff;border:1px solid #34455e;padding:0 12px;font:inherit">'+
   [['otomatik','Otomatik (cümleye göre)'],['notr','Doğal'],['neseli','Neşeli'],['heyecan','Heyecanlı'],['uzgun','Üzgün'],['kizgin','Kızgın'],['merak','Meraklı'],['uyari','Uyarı'],['ozur','Özür dileyen'],['fisilti','Fısıltı']].map(([v,a])=>`<option value="${v}">${a}</option>`).join('')+'</select></label>');
- document.querySelector('.hint span').textContent='Seslen yapay zekâ sesleri etkin. Metin '+new URL(kok).host+' adresindeki sunucuda işlenir. Ara vermek için [duraklama 1] yazın.';
+ document.querySelector('.hint span').textContent='Gerçekçi yapay zekâ sesleri etkin. Metin, açtığınız geçici ses sunucusunda işlenir. Ara vermek için [duraklama 1] yazın.';
  document.querySelector('.pill').textContent='Seslen sesleri';
  document.querySelector('.fineprint').textContent='Üretilen ses yapay zekâ sesidir. Gerçek bir kişiyi taklit etmek veya yanıltmak için kullanmayın. Model: seslen-tts (CC BY-SA 4.0).';
  let kesici;
@@ -177,11 +183,11 @@ dugme.onclick=async()=>{
   // Uzun metni cümle sınırlarından en çok 600 karakterlik isteklere böl
   const parcalar=[];for(const c of metin.match(/\[[^\]]*\]|[^.!?…\n\[]+[.!?…]*\s*|[\s\S]/g)){
    const son=parcalar.length-1;
-   if(son>=0&&(parcalar[son]+c).length<=600)parcalar[son]+=c;else parcalar.push(...c.match(/[\s\S]{1,600}(?=\s|$)|[\s\S]{1,600}/g))}
-  kesici=new AbortController();dugme.textContent='Seslendirmeyi iptal et';$('sonuc').hidden=true;$('bekle').hidden=false;
+   if(son>=0&&(parcalar[son]+c).length<=160)parcalar[son]+=c;else parcalar.push(...c.match(/[\s\S]{1,400}(?=\s|$)|[\s\S]{1,400}/g))}
+  kesici=new AbortController();const bas=Date.now(),saat=setInterval(()=>$('sure').textContent=Math.round((Date.now()-bas)/1000)+' sn',1000);$('sure').textContent='0 sn';dugme.textContent='Seslendirmeyi iptal et';$('sonuc').hidden=true;$('bekle').hidden=false;
   try{const veri=[];
    for(let i=0;i<parcalar.length;i++){
-    $('durum').textContent=`Seslendiriliyor: ${i+1}/${parcalar.length}`;$('sure').textContent='%'+Math.round(i/parcalar.length*100);$('halka').style.strokeDashoffset=100-i/parcalar.length*100;
+    $('durum').textContent=`Seslendiriliyor: ${i+1}/${parcalar.length}`;$('halka').style.strokeDashoffset=100-i/parcalar.length*100;
     if(!/[\p{L}\d]|\[duraklama/u.test(parcalar[i]))continue;
     const r=await fetch(kok+'/api/seslendir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({metin:parcalar[i],ses:sr.value,ton}),signal:kesici.signal});
     if(!r.ok)throw Error('Sunucu hatası '+r.status);
@@ -195,6 +201,6 @@ dugme.onclick=async()=>{
    $('oynat').src=urls[0];$('sonuc').hidden=false;$('durum').textContent='Hazır.';
    try{await islem('readwrite',d=>d.add({ad:sr.dataset.ad,metin:metin.slice(0,90),tarih:Date.now(),mp3,wav:w}));await listele()}catch{$('durum').textContent='Ses hazır ama arşive kaydedilemedi. Lütfen indirin.'}
   }catch(e){$('durum').textContent=e.name==='AbortError'?'Seslendirme iptal edildi.':'Seslendirilemedi: '+e.message}
-  kesici=null;dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
+  clearInterval(saat);kesici=null;dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
 })();
 </script></body></html>

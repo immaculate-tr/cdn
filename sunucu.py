@@ -14,6 +14,8 @@ SESLER = {"ayse", "zeynep", "fatma", "emre", "hasan", "koca"}
 TONLAR = {"otomatik", "notr", "neseli", "heyecan", "uyari", "merak", "ozur", "uzgun", "kizgin", "fisilti"}
 HZ = 24000
 model, kilit = Seslen(), threading.Lock()
+# Modelleri açılışta yükle: ilk seslendirme beklemesin
+list(model.seslendir("Merhaba, nasılsınız?", ses="ayse", ton="otomatik", uslup="otomatik"))
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["https://immaculate-tr.github.io"],
                    allow_methods=["*"], allow_headers=["*"])
