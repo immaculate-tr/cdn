@@ -13,19 +13,19 @@ main{width:min(100% - 32px,1040px);margin:0 auto;padding:34px 0 60px}.top{displa
 @media(max-width:600px){main{width:min(100% - 22px,1040px);padding-top:18px}.top{margin-bottom:17px}.pill{font-size:.68rem;padding:7px 9px}.brandmark{width:42px;height:42px}.hero{border-radius:19px}.panel{border-radius:17px}.voicegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.meta{font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style></head><body><main>
-<header class="top"><div class="brand"><div class="brandmark"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 5v14M22 10v4"/></svg></div><div class="brandname">BoardBlog <small>Ses Stüdyosu</small></div></div><span class="pill"><i class="dot"></i> Ücretsiz · API'siz</span></header>
+<header class="top"><div class="brand"><div class="brandmark"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 5v14M22 10v4"/></svg></div><div class="brandname">BoardBlog <small>Ses Stüdyosu</small></div></div><span class="pill"><i class="dot"></i> Tarayıcıda · API'siz</span></header>
 <section class="hero"><div class="eyebrow">Türkçe yapay zekâ seslendirme</div><h1>Yazınızı sese dönüştürün.</h1><p>Metninizi yazın veya yapıştırın; seslendirme motoru cümlelerin yapısını ve duygu ipuçlarını analiz ederek <strong>hız, vurgu ve duraklamaları</strong> otomatik ayarlasın.</p></section>
 <section class="panel"><div class="sectionhead"><span class="sectionicon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></span><div><h2>Metin içeriği</h2><p>Seslendirmek istediğiniz metni girin.</p></div></div>
 <textarea id="metin" aria-label="Seslendirilecek yazı" placeholder="Metninizi buraya yazın veya yapıştırın…"></textarea><div class="meta"><span>Türkçe metin desteği</span><span id="karakter">0 karakter</span></div>
 <div class="sectionhead" style="margin-top:24px"><span class="sectionicon"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8v8M19 8v8M2 10v4M22 10v4"/></svg></span><div><h2>Ses karakteri</h2><p>Seslendirme için bir ses profili seçin.</p></div></div>
 <fieldset class="voicegrid" aria-label="Ses seçimi"><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.3" data-ad="Kadın"><span>Kadın</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1" data-ad="Erkek" checked><span>Erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fettah-medium|1.08" data-ad="Genç erkek"><span>Genç erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.42" data-ad="Çocuk"><span>Çocuk</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.18" data-ad="Yaşlı kadın"><span>Yaşlı kadın</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fettah-medium|0.87" data-ad="Yaşlı erkek"><span>Yaşlı erkek</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1.4" data-ad="Erkek çocuk"><span>Erkek çocuk</span></label><label class="voice"><input type="radio" name="ses" value="tr_TR-dfki-medium|1.5" data-ad="Kız çocuk"><span>Kız çocuk</span></label></fieldset>
-<a id="colab" class="action" style="width:100%;margin-bottom:12px" target="_blank" rel="noopener" href="https://colab.research.google.com/github/immaculate-tr/cdn/blob/main/BoardBlog_Ses.ipynb">Gerçekçi duygulu sesleri aç</a>
-<div class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Duygu ipuçları metinden otomatik algılanır. Neşe, hüzün, heyecan, sakinlik, ciddiyet ve benzeri ifade profilleri hız, perde ve duraklama ayarlarına yansıtılır. Kadın ve çocuk sesleri, erkek ses modellerinin perdesi değiştirilerek üretilir. Duraklama eklemek için [duraklama 1] yazabilirsiniz.</span></div>
+
+<div class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Mutluluk, sevinç, neşe, coşku, aşk, özlem, hüzün, korku, kaygı, öfke, şaşkınlık, huzur ve karışık duygular dâhil geniş Türkçe duygu sözlüğü metni analiz eder. Seçtiğiniz ses profili, perde ve konuşma hızı seslendirmenin başından sonuna kadar sabit kalır; duygu algısı doğal duraklama ve ifade akışına yansıtılır. Duraklama eklemek için [duraklama 1] yazabilirsiniz.</span></div>
 <button id="uret" class="primary"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg> Seslendirmeyi başlat</button></section>
-<section class="panel" id="bekle" hidden><svg id="sayac" viewBox="0 0 120 120" style="stroke-width:8"><circle cx="60" cy="60" r="52" opacity=".15"/><circle id="halka" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/><text id="sure" x="60" y="69" text-anchor="middle" stroke="none" font-size="28"></text></svg></section>
+<section class="panel" id="bekle" hidden><svg id="sayac" viewBox="0 0 120 120" style="stroke-width:8"><defs><linearGradient id="renkliYedi" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff3b5c"/><stop offset="16%" stop-color="#ff963b"/><stop offset="32%" stop-color="#ffd43b"/><stop offset="48%" stop-color="#55d98b"/><stop offset="64%" stop-color="#36c5ed"/><stop offset="80%" stop-color="#6675ff"/><stop offset="100%" stop-color="#c45cff"/></linearGradient></defs><circle cx="60" cy="60" r="52" opacity=".15"/><circle id="halka" cx="60" cy="60" r="52" pathLength="100" stroke="url(#renkliYedi)" stroke-dasharray="100" transform="rotate(-90 60 60)"/><text id="sure" x="60" y="69" text-anchor="middle" stroke="none" font-size="28"></text></svg></section>
 <p id="durum" class="status" role="status" aria-live="polite"></p>
 <section class="panel" id="sonuc" hidden><div class="sectionhead"><span class="sectionicon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><div><h2>Seslendirmeniz hazır</h2><p>Dinleyin veya tercih ettiğiniz formatta indirin.</p></div></div><audio id="oynat" controls></audio><div class="downloads"><a class="b" data-t="mp3"></a><a class="b" data-t="wav"></a></div></section>
-<p class="fineprint">Üyelik ve ücret yok. Metin cihazınızda işlenir; hesap veya bulut API'si gerekmez. İlk kullanımda ses modeli internetten indirilir. Sabit karakter limiti yoktur; çok uzun metinlerde cihaz belleği ve işlem gücü sınır oluşturabilir. Üretilen ses yapay zekâ sesidir.</p>
+<p class="fineprint">Colab veya harici API gerekmez. Seslendirme tarayıcınızda, cihazınızın işlem gücüyle yapılır. İlk kullanımda ses modeli internetten indirilir. Çok uzun metinlerde cihaz belleği ve işlem gücü sınır oluşturabilir. Üretilen ses yapay zekâ sesidir.</p>
 <section class="panel"><div class="archivehead"><div class="sectionhead" style="margin:0"><span class="sectionicon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span><div><h2>Kayıt arşivi</h2><p>Bu tarayıcıda saklanan seslendirmeleriniz.</p></div></div><small>Yerel kayıt</small></div><ul id="arsiv"></ul></section>
 <footer>BoardBlog Ses Stüdyosu · Türkçe seslendirme deneyimi</footer></main>
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
@@ -41,7 +41,7 @@ function hizlandir(x,oran,hz){
  return y.subarray(0,boy)}
 const $=i=>document.getElementById(i),HZ=22050;let isci,urls=[];
 $('metin').addEventListener('input',()=>{$('karakter').textContent=$('metin').value.length.toLocaleString('tr-TR')+' karakter'});
-navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(x=>x.scope.includes('/cdn')&&x.unregister()));
+
 try{localStorage.removeItem('anahtar')}catch{}
 const kod=`import*as t from'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';
 onmessage=async e=>{try{postMessage({b:await t.predict(e.data,p=>postMessage({y:p.total?Math.round(p.loaded*100/p.total):0}))})}catch(x){postMessage({h:String(x.message||x)})}}`;
@@ -130,12 +130,31 @@ const DUYGULAR=[
 ['Sıcak',1.01,.95,1.1,.95,0,'minnet|şükran|teşekkür|bağlılık|sadakat|empati|aidiyet|dost|kardeş|dayanışma|fedakâr|özveri|yardım|koru|samimi|içten|takdir|değerli|kabul gör|duyarlı'],
 ['Düşünceli',.98,.91,1.4,.9,0,'merak|ilgi(?!li)|beklenti|bekleyiş|dalgın|düşünce|hayal|ilham|yaratıc|keşfet|öğren|anlam arayış|varoluş']
 ].map(([ad,perde,hiz,bek,guc,titre,k])=>({ad,perde,hiz,bek,guc,titre,re:new RegExp('(?<!\\p{L})(?:'+k+')','u')}));
+// Geniş Türkçe duygu sözlüğü: birleşik ifadeler ve yakın anlamlılar.
+const EK_DUYGU_ESLESMELERI=[
+['Neşeli','mutluluk|sevinç|neşe|coşku|haz|keyif|memnuniyet|tatmin|yaşama sevinci|hayata bağlılık|kavuşma sevinci|zafer sevinci|başarı mutluluğu|rahatlama sevinci|içten gülümseme|kahkaha|kıkırdama|gülme isteği|muziplik|eğlence|mizah|şakalaşma|coşkulu kahkaha|mutlu şaşkınlık|şaşkın sevinç|gururlu sevinç|mahcup mutluluk|hüzünlü mutluluk|acı tatlı sevinç'],
+['Romantik','aşk|sevgi|şefkat|merhamet|bağlılık|sadakat|hayranlık|minnettarlık|şükran|romantizm|özlem|hasret|nostalji|sevda|sevdalanma|platonik aşk|karşılıksız aşk|koşulsuz sevgi|ilk aşk heyecanı|romantik özlem|kavuşma heyecanı|sevdiğini özleme|sevgiyle karışık özlem|şefkatli bağlılık|şefkatli merak'],
+['Hüzünlü','hüzün|üzüntü|keder|melankoli|yas|acı|ayrılık acısı|kalp kırıklığı|ayrılık hüznü|aşk acısı|yalnızlık|kırgınlık|hayal kırıklığı|umutsuzluk|çaresizlik|pişmanlık|vicdan azabı|suçluluk|boşluk hissi|değersizlik|yetersizlik|ezilmişlik|ihanete uğrama|aldatılmışlık|yıkılmışlık|dışlanma|yabancılaşma|reddedilme|küçük düşme|vazgeçmişlik'],
+['Korkulu','korku|panik|dehşet|ürperti|kaybetme korkusu|başarısızlık korkusu|ölüm korkusu|yetersizlik korkusu|reddedilme korkusu|kontrol kaybı korkusu|utandırılma korkusu|korkulu heyecan|pişmanlık korkusu'],
+['Endişeli','endişe|kaygı|tedirginlik|şüphe|güvensizlik|kuruntu|vesvese|gelecek kaygısı|sosyal kaygı|varoluşsal kaygı|huzursuzluk|iç sıkıntısı|içsel çatışma|gerginlik|sabırsızlık|belirsizlik|kararsızlık|ikilem|tatlı telaş|endişeli merak'],
+['Öfkeli','öfke|kızgınlık|sinir|hiddet|gazap|kin|nefret|isyan|husumet|tahammülsüzlük|sitem|öfke patlaması|bastırılmış öfke|sessiz öfke|kırgın öfke|kıskançlık kaynaklı öfke|nefretle karışık kırgınlık'],
+['Alaycı','kıskançlık|haset|gıpta|imrenme|rekabet|sahiplenme|iğrenme|tiksinme|hoşnutsuzluk|küçümseme|alaycılık|ironi'],
+['Şaşkın','şaşkınlık|hayret|afallama|inanamama|donakalma|şok|korkuyla karışık hayranlık'],
+['Sakin','kabullenme|teslimiyet|rahatlama|sakinlik|dinginlik|güven|emniyet|sabır|tahammül|manevi huzur|huşu|içsel aydınlanma|iç ferahlığı|gönül rahatlığı|vicdan rahatlığı|hoşgörü|anlayış|bağışlama'],
+['Sıcak','empati|aidiyet|yakınlık|sıcaklık|dostluk|kardeşlik|dayanışma|fedakârlık|özveri|duyarlılık|yardımseverlik|koruma içgüdüsü|koruyuculuk|değerli hissetme|takdir edilme|kabul görme|içtenlik|samimiyet'],
+['Yorgun','tükenmişlik|bezginlik|bıkkınlık|bunalmışlık|bitkinlik|yorgunluk|isteksizlik|duygusuzluk|uyuşukluk|umursamazlık|kayıtsızlık'],
+['Düşünceli','merak|ilgi|beklenti|dalgınlık|düşüncelilik|anlam arayışı|ilham|yaratıcılık heyecanı|keşfetme arzusu|öğrenme isteği|hayal kurma|özlemli bekleyiş|umutlu bekleyiş|umut|iyimserlik|inanç|cesaret|kararlılık|azim|hırs|tutku|başarma arzusu|mücadele ruhu|gurur|onur|özgüven']
+];
+const EK_DUYGU_KURALLARI=EK_DUYGU_ESLESMELERI.flatMap(([ad,sozler])=>sozler.split('|').map(s=>({
+ ad, re:new RegExp('(?<!\\\\p{L})'+s.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&').replace(/\\s+/g,'\\\\s+')+'(?!\\\\p{L})','iu')
+})));
+
 // Kahkaha, ağlama, düşünme ve komik ifadeler; diğerlerini duyguBul seçer
 function ifade(m,agla){
  m=m.toLocaleLowerCase('tr');
  if(agla||/(?<!\p{L})(ağl|hıçkır|gözyaş)/iu.test(m))return{ad:'Ağlamaklı',perde:.97,hiz:.87,bek:1.5,titre:true};
  if(/(?<!\p{L})(ha ha|kahkaha|gülmek|güldüm|gülüyor)/iu.test(m))return{ad:'Kahkahalı',perde:1.09,hiz:1.1,bek:.8};
- const d=DUYGULAR.find(x=>x.re.test(m));if(d)return d;
+ const ek=EK_DUYGU_KURALLARI.find(x=>x.re.test(m));if(ek){const d=DUYGULAR.find(x=>x.ad===ek.ad);if(d)return d}const d=DUYGULAR.find(x=>x.re.test(m));if(d)return d;
  if(/(?<!\p{L})(komik|şaka|eğlenceli)/iu.test(m))return{ad:'Komik',perde:1.06,hiz:1.06,bek:.9};
  if(/(?<!\p{L})(hımm|şey…|acaba|düşün|bilmem|sanırım|galiba)/iu.test(m))return{ad:'Düşünceli',perde:.98,hiz:.9,bek:1.4};
  return duyguBul(m)}
@@ -198,15 +217,24 @@ dugme.onclick=async()=>{
  const sr=document.querySelector('[name=ses]:checked'),[ses,t]=sr.value.split('|'),ton=+t,ad=sr.dataset.ad;
  const kilit=v=>document.getElementsByName('ses').forEach(r=>r.disabled=v);
  calisiyor=true;iptal=false;kilit(true);dugme.textContent='Seslendirmeyi iptal et';
- $('sonuc').hidden=true;$('bekle').hidden=false;$('sure').textContent='…';$('halka').style.strokeDashoffset=100;$('durum').textContent='Ses modeli hazırlanıyor…';
- try{const ctx=new OfflineAudioContext(1,1,HZ),par=[];let bas;
+ $('sonuc').hidden=true;$('bekle').hidden=false;$('sure').textContent='7';$('halka').style.strokeDashoffset=0;
+ $('durum').textContent='Ses stüdyosu hazırlanıyor. Lütfen bekleyin…';
+ try{
+  for(let geri=7;geri>0;geri--){
+   if(iptal)throw Error('iptal');
+   $('sure').textContent=String(geri);
+   $('halka').style.strokeDashoffset=(7-geri)/7*100;
+   await new Promise(r=>setTimeout(r,1000));
+  }
+  $('durum').textContent='Ses motoru hazırlanıyor…';
+  const ctx=new OfflineAudioContext(1,1,HZ),par=[];let bas;
   for(let i=0;i<c.length;i++){
    const profil=ifade(c[i].m,c[i].agla);
    const blob=await Promise.race([uret(c[i].m,ses),new Promise((_,no)=>vazgec=()=>no(Error('iptal')))]);
    const ham=(await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
    if(iptal)throw Error('iptal');
    if(c[i].nefes)par.push(nefes());
-   const ses1=isle(kirp(ham),ton*profil.perde,profil.hiz);
+   const ses1=isle(kirp(ham),ton,1);
    if(profil.guc)for(let k=0;k<ses1.length;k++)ses1[k]*=profil.guc;
    par.push(profil.titre?titret(ses1):ses1,new Float32Array(Math.round(HZ*c[i].es*profil.bek)));
    bas??=Date.now();const kalan=i?Math.ceil((Date.now()-bas)/i*(c.length-i-1)/1000):null;
@@ -228,67 +256,5 @@ dugme.onclick=async()=>{
  }catch(e){$('durum').textContent=iptal?'Seslendirme iptal edildi.':'Seslendirilemedi: '+e.message;durdur()}
  calisiyor=false;kilit(false);dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
 </script>
-<script>
-// Seslen sunucusu varsa gerçek sesler ve duygular açılır; yoksa tarayıcı sesleri kalır.
-(async()=>{
- let q=new URLSearchParams(location.search).get('sunucu'),kayitli=null;
- try{kayitli=localStorage.getItem('sunucu')}catch{}
- // Yalnız Colab tünelleri ve yerel ağ kabul edilir
- const guvenli=a=>/^(https:\/\/[a-z0-9-]+\.trycloudflare\.com|http:\/\/(127\.0\.0\.1|localhost|192\.168\.[\d.]+|10\.[\d.]+)(:\d+)?)\/?$/.test(a);
- if(q&&!guvenli(q))q=null;
- q??=kayitli&&guvenli(kayitli)?kayitli:null;
- let kok=(q||location.origin).replace(/\/+$/,'');
- if(!/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost|192\.168\.|10\.)/.test(kok))return;
- try{const r=await fetch(kok+'/api/saglik');if((await r.json()).motor!=='seslen')return}
- catch{if(q){$('durum').textContent='Gerçekçi ses oturumu kapalı. Temel sesler kullanılıyor.';try{localStorage.removeItem('sunucu')}catch{}}return}
- if(!dugme.innerHTML.includes('<svg'))return;
- $('colab').hidden=true;
- if(q){try{localStorage.setItem('sunucu',kok)}catch{}history.replaceState(null,'',location.pathname)}
- const kutu=document.querySelector('.voicegrid');
- kutu.innerHTML=[['ayse','Kadın'],['zeynep','Genç kız'],['fatma','Yaşlı kadın'],['emre','Genç erkek'],['hasan','Yaşlı erkek'],['koca','Masal devi']]
-  .map(([v,a],i)=>`<label class="voice"><input type="radio" name="ses" value="${v}" data-ad="${a}" ${i?'':'checked'}><span>${a}</span></label>`).join('');
- kutu.insertAdjacentHTML('afterend','<label style="display:block;margin-bottom:15px">Duygu <select id="ton" style="width:100%;min-height:47px;border-radius:12px;background:#0c1727;color:#edf3ff;border:1px solid #34455e;padding:0 12px;font:inherit">'+
-  [['otomatik','Otomatik (cümleye göre)'],['notr','Doğal'],['neseli','Neşeli'],['heyecan','Heyecanlı'],['uzgun','Üzgün'],['kizgin','Kızgın'],['merak','Meraklı'],['uyari','Uyarı'],['ozur','Özür dileyen'],['fisilti','Fısıltı']].map(([v,a])=>`<option value="${v}">${a}</option>`).join('')+'</select></label>');
- document.querySelector('.hint span').textContent='Gerçekçi yapay zekâ sesleri etkin. Metin, açtığınız geçici ses sunucusunda işlenir. Ara vermek için [duraklama 1] yazın.';
- document.querySelector('.pill').textContent='Seslen sesleri';
- document.querySelector('.fineprint').textContent='Üretilen ses yapay zekâ sesidir. Gerçek bir kişiyi taklit etmek veya yanıltmak için kullanmayın. Model: seslen-tts (CC BY-SA 4.0).';
- let kesici;
- dugme.onclick=async()=>{
-  if(kesici)return kesici.abort();
-  const metin=$('metin').value.trim();if(!metin)return $('durum').textContent='Önce yazı girin.';
-  const sr=document.querySelector('[name=ses]:checked'),ton=$('ton').value;
-  // Uzun metni cümle sınırlarından en çok 600 karakterlik isteklere böl
-  const parcalar=[];for(const c of metin.match(/\[[^\]]*\]|[^.!?…\n\[]+[.!?…]*\s*|[\s\S]/g)){
-   const son=parcalar.length-1;
-   if(son>=0&&(parcalar[son]+c).length<=160)parcalar[son]+=c;else parcalar.push(...c.match(/[\s\S]{1,400}(?=\s|$)|[\s\S]{1,400}/g))}
-  kesici=new AbortController();const bas=Date.now(),saat=setInterval(()=>$('sure').textContent=Math.round((Date.now()-bas)/1000)+' sn',1000);$('sure').textContent='0 sn';dugme.textContent='Seslendirmeyi iptal et';$('sonuc').hidden=true;$('bekle').hidden=false;
-  try{const veri=[];
-   for(let i=0;i<parcalar.length;i++){
-    $('durum').textContent=`Seslendiriliyor: ${i+1}/${parcalar.length}`;$('halka').style.strokeDashoffset=100-i/parcalar.length*100;
-    if(!/[\p{L}\d]|\[duraklama/u.test(parcalar[i]))continue;
-    const r=await fetch(kok+'/api/seslendir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({metin:parcalar[i],ses:sr.value,ton}),signal:kesici.signal});
-    if(!r.ok)throw Error('Sunucu hatası '+r.status);
-    veri.push(new Int16Array((await r.arrayBuffer()).slice(44)))}
-   const tum=new Int16Array(veri.reduce((a,x)=>a+x.length,0));let o=0;for(const x of veri){tum.set(x,o);o+=x.length}
-   if(!tum.length)throw Error('Okunacak metin yok');
-   const w=wav(tum,24000);let mp3=null;
-   if(window.lamejs){const m=new lamejs.Mp3Encoder(1,24000,128),mp=[];for(let i=0;i<tum.length;i+=1152)mp.push(m.encodeBuffer(tum.subarray(i,i+1152)));mp.push(m.flush());mp3=new Blob(mp,{type:'audio/mpeg'})}
-   urls.forEach(URL.revokeObjectURL);urls=[];
-   document.querySelectorAll('#sonuc a.b').forEach(a=>{const v=a.dataset.t==='mp3'?mp3:w;a.hidden=!v;if(!v)return;const u=URL.createObjectURL(v);urls.push(u);a.href=u;a.download='ses.'+a.dataset.t;a.textContent=a.dataset.t.toUpperCase()+' indir'});
-   $('oynat').src=urls[0];$('sonuc').hidden=false;$('durum').textContent='Hazır.';
-   try{await islem('readwrite',d=>d.add({ad:sr.dataset.ad,metin:metin.slice(0,90),tarih:Date.now(),mp3,wav:w}));await listele()}catch{$('durum').textContent='Ses hazır ama arşive kaydedilemedi. Lütfen indirin.'}
-  }catch(e){$('durum').textContent=e.name==='AbortError'?'Seslendirme iptal edildi.':'Seslendirilemedi: '+e.message}
-  clearInterval(saat);kesici=null;dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
-})();
-</script>
-<script>
-// Geri sayım gösterir; diğer sekmede bağlantı kurulunca bu sayfa kendiliğinden yenilenir
-(()=>{const d=document.getElementById('colab');let saat;
- d.addEventListener('click',()=>{if(saat)return;const son=Date.now()+360000;
-  const yaz=()=>{const k=Math.max(0,Math.ceil((son-Date.now())/1000));
-   d.textContent=k?`Sesler yükleniyor… tahmini ${Math.floor(k/60)}:${String(k%60).padStart(2,'0')}`:'Hâlâ bekleniyor… Colab sekmesini kontrol edin';
-   document.getElementById('durum').textContent='Colab sekmesinde ▶ düğmesine basın, sonra çıkan "Ses stüdyosunu aç" düğmesine dokunun.'};
-  yaz();saat=setInterval(yaz,1000)});
- addEventListener('storage',e=>{if(e.key==='sunucu'&&e.newValue)location.reload()});
-})();
-</script></body></html>
+
+</body></html>

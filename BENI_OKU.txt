@@ -1,25 +1,23 @@
-BOARDBLOG SES STÜDYOSU
+BOARDBLOG SES STÜDYOSU — PREMIUM TARAYICI SÜRÜMÜ
 
-GERÇEKÇİ VE DUYGULU SESLER
-index.html ve BoardBlog_Ses.ipynb dosyalarını cdn deposuna yükleyin, sitede "Gerçekçi duygulu sesleri aç" düğmesine dokunup 4. adımdan devam edin.
-Düğme çalışmazsa elle:
-1. Zip'i açın.
-2. Tarayıcıda colab.research.google.com adresine girin, Google hesabınızla oturum açın.
-3. "Yükle (Upload)" bölümünden BoardBlog_Ses.ipynb dosyasını seçin.
-4. Oynat (▶) düğmesine bir kez dokunun ve birkaç dakika bekleyin.
-5. "Ses stüdyosunu aç" düğmesine dokunun. Ses ve duygu seçin, metni yazın, başlatın.
-   Colab sekmesini kapatmayın. Kapanırsa 4. adımı tekrarlayın; adres değişir.
+Bu paket Colab bağımlılığını kaldırır. Colab not defteri, Colab bağlantısı ve geçici tünel kullanılmaz.
 
-SİTENİZİ GÜNCELLEME (her zaman açık, temel sesler)
-GitHub'da cdn deposunu açın > Add file > Upload files > index.html > Commit changes.
+KURULUM
+1. index.html dosyasını GitHub Pages veya HTTPS destekleyen statik web alanınıza yükleyin.
+2. Sayfayı açın, metni girin ve ses profilini seçin.
+3. Seslendirmeyi başlatın. İlk kullanımda Piper ses modeli internetten indirilir; ilk açılış biraz sürebilir.
+4. Ses hazır olduğunda dinleyin veya MP3/WAV indirin.
 
-BİLMENİZ GEREKENLER
-- Sitedeki temel sesler daha yapaydır; duygulu sesler yalnız Colab açıkken çalışır.
-- Ücretsiz Colab geçici denemeler içindir ve web yayınını kısıtlar; oturum kesilebilir.
-- Üretilen sesin yapay zekâ sesi olduğunu belirtin. Kimseyi taklit etmek için kullanmayın.
-- Ses modeli: seslen-tts (CC BY-SA 4.0).
+ÖZELLİKLER
+- Tarayıcı içinde çalışan Piper TTS motoru; API veya Colab oturumu gerekmez.
+- Türkçe metin ve geniş duygu/ifade sözlüğü.
+- Seçilen ses profili, perde ve konuşma hızı ses boyunca sabit tutulur.
+- 7 saniyelik renkli hazırlık geri sayımı.
+- WAV/MP3 çıktısı ve tarayıcı içi yerel kayıt arşivi.
+- Mobil, tablet ve masaüstü uyumlu arayüz.
 
-DOSYALAR
-BoardBlog_Ses.ipynb  Telefonda çalıştıracağınız dosya
-index.html           Sitenize yükleyeceğiniz sayfa
-sunucu.py            İleride kalıcı bir sunucu kurmak isterseniz
+ÖNEMLİ SINIRLAMA
+Bu sürüm gerçek insan performansını veya profesyonel oyuncu düzeyinde duygu aktarımını garanti etmez. Duygu sözlüğü metni sınıflandırır; tarayıcıdaki Piper modeli desteklediği ölçüde doğal konuşma üretir. Duygular arası perde/hız değiştirilmediğinden ses kimliği daha tutarlı kalır. İlk model indirme ve ses üretim süresi cihazınıza ve internetinize bağlıdır.
+
+ETİK
+Üretilen sesi yapay zekâ sesi olarak belirtin. Gerçek kişileri taklit etmek veya dinleyiciyi yanıltmak için kullanmayın.
