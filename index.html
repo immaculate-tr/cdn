@@ -114,6 +114,11 @@ async function listele(){const l=await islem('readonly',d=>d.getAll());adresler.
   y.textContent=`${new Date(k.tarih).toLocaleString('tr')} · ${k.ad}: ${k.metin}`;const tur=['mp3','wav'].filter(x=>k[x]),u=tur.map(x=>URL.createObjectURL(k[x]));adresler.push(...u);a.controls=true;a.preload='none';a.src=u[0];li.append(y,a);
   tur.forEach((x,i)=>{const b=document.createElement('a');b.className='b';b.href=u[i];b.download=`ses-${k.id}.${x}`;b.textContent=x.toUpperCase()+' indir';li.append(b)});
   const sil=document.createElement('button');sil.textContent='Sil';sil.onclick=async()=>{if(sil.textContent==='Sil')return sil.textContent='Silmeyi onayla';await islem('readwrite',d=>d.delete(k.id));listele()};li.append(sil);return li}))}
+// Erkek ve Kadın ses modellerini ziyaretçi yazarken arka planda indirir (veri tasarrufu açıksa indirmez)
+if(!navigator.connection?.saveData)addEventListener('load',()=>{
+ const k=`import*as t from'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';t.download('tr_TR-fahrettin-medium').then(()=>t.download('tr_TR-dfki-medium')).then(()=>postMessage(1),()=>postMessage(0));`;
+ const w=new Worker(URL.createObjectURL(new Blob([k],{type:'text/javascript'})),{type:'module'});
+ w.onmessage=w.onerror=()=>w.terminate()});
 listele().catch(()=>$('durum').textContent='Bu tarayıcıda kayıt arşivi kullanılamıyor.');
 const dugme=$('uret'),dugmeIc=dugme.innerHTML;let calisiyor=false,iptal=false,vazgec;
 const durdur=()=>{isci?.terminate();isci=null};
