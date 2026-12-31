@@ -1,77 +1,43 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BoardBlog Ses Stüdyosu | Türkçe Yapay Zekâ Seslendirme</title>
 <meta name="description" content="Türkçe yazıyı yapay zekâ sesiyle seslendirin, dinleyin, MP3 veya WAV indirin.">
-<link rel="canonical" href="https://immaculate-tr.github.io/cdn/">
+<link rel="canonical" href="https://ses.boardblog.net/">
 <meta property="og:title" content="BoardBlog Ses Stüdyosu"><meta property="og:description" content="Türkçe yapay zekâ seslendirme."><meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BoardBlog Ses Stüdyosu","inLanguage":"tr","applicationCategory":"MultimediaApplication"}</script>
 <style>
-*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#000;font:15px/1.5 Verdana,Arial,sans-serif;overflow-wrap:anywhere}
-main{max-width:900px;margin:auto;padding:10px}h1{margin:0 0 10px;background:#360;color:#fff;font-size:1.25rem;padding:12px;display:flex;gap:10px;align-items:center}
-h2{font-size:1rem;background:#cfdfcf;border-bottom:1px solid #360;padding:4px 8px}a{color:#00c}a:visited{color:#609}
-.k{border:1px solid #9b9;background:#f6f9f6;padding:10px;margin-bottom:10px}textarea{width:100%;min-height:13rem;font:inherit;padding:8px;border:1px solid #666;background:#fff;color:#000;resize:vertical}
-fieldset{border:0;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}fieldset input{position:absolute;opacity:0;width:1px}fieldset span{display:block;border:1px solid #360;background:#fff;padding:8px 12px}
-:checked+span{background:#360;color:#fff}:focus-visible+span,button:focus-visible{outline:3px solid #f90}
-button,a.b{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;margin:4px 4px 0 0;padding:6px 14px;border:1px solid #360;background:#cfdfcf;color:#000;font:inherit;text-decoration:none;cursor:pointer}
-#uret{width:100%;background:#360;color:#fff;font-weight:700}button:disabled{opacity:.5}[hidden]{display:none!important}audio{width:100%}
-svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#sayac{display:block;margin:auto;width:130px;height:130px}
-#arsiv li{margin-bottom:12px}
+:root{color-scheme:light dark;--z:#f4f3f8;--k:#fff;--y:#17141f;--c:#dcd8e6;--a:#6d3df0}
+@media(prefers-color-scheme:dark){:root{--z:#100e16;--k:#1b1824;--y:#f1eff7;--c:#353044;--a:#8b64ff}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--z);color:var(--y);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1{font-size:1.4rem;display:flex;gap:10px;align-items:center}h1 svg{color:var(--a)}
+.k{background:var(--k);border:1px solid var(--c);border-radius:18px;padding:16px;margin-bottom:12px}
+textarea,input{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--c);border-radius:12px;padding:12px}textarea{min-height:13rem;resize:vertical}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px}fieldset input{position:absolute;opacity:0;width:1px}
+fieldset span{display:block;border:1px solid var(--c);border-radius:99px;padding:8px 16px}:checked+span{background:var(--a);border-color:var(--a);color:#fff}:focus-visible+span{outline:2px solid var(--y)}
+button,a.b{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--c);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:600;text-decoration:none}
+#uret{background:var(--a);border:0;color:#fff}button:disabled{opacity:.5}[hidden]{display:none!important}
+#sayac{width:140px;margin:auto;display:block}audio{width:100%}svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#sayac{height:140px}
 </style></head><body><main>
 <h1><svg viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></svg>BoardBlog Ses Stüdyosu</h1>
-<div class="k"><textarea id="metin" maxlength="20000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın."></textarea>
-<fieldset aria-label="ses"><label><input type="radio" name="ses" value="tr_TR-dfki-medium|1.3" data-ad="Kadın"><span>Kadın</span></label><label><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1" data-ad="Erkek" checked><span>Erkek</span></label><label><input type="radio" name="ses" value="tr_TR-dfki-medium|1.55" data-ad="Çocuk"><span>Çocuk</span></label><label><input type="radio" name="ses" value="tr_TR-dfki-medium|1.15" data-ad="Yaşlı kadın"><span>Yaşlı kadın</span></label><label><input type="radio" name="ses" value="tr_TR-fettah-medium|0.87" data-ad="Yaşlı erkek"><span>Yaşlı erkek</span></label><label><input type="radio" name="ses" value="tr_TR-fahrettin-medium|1.45" data-ad="Erkek çocuk"><span>Erkek çocuk</span></label><label><input type="radio" name="ses" value="tr_TR-dfki-medium|1.65" data-ad="Kız çocuk"><span>Kız çocuk</span></label></fieldset><p><small>Kadın, çocuk ve yaşlı sesleri perde efektiyle elde edilir; gerçek kayıt gibi duyulmayabilir. Duygu seslendirme desteklenmez.</small></p><button id="uret"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Seslendir</button></div>
+<div class="k"><textarea id="metin" maxlength="5000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın. Duygu yazıdan otomatik tahmin edilir."></textarea>
+<fieldset aria-label="Ses tipi"><label><input type="radio" name="ses" value="kadin" checked><span>Kadın</span></label><label><input type="radio" name="ses" value="erkek"><span>Erkek</span></label><label><input type="radio" name="ses" value="kiz"><span>Kız</span></label><label><input type="radio" name="ses" value="cocuk"><span>Çocuk (efekt)</span></label><label><input type="radio" name="ses" value="yasli"><span>Yaşlı (efekt)</span></label></fieldset>
+<button id="uret"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Seslendir</button></div>
 <div class="k" id="bekle" hidden><svg id="sayac" viewBox="0 0 120 120" style="stroke-width:8"><circle cx="60" cy="60" r="52" opacity=".15"/><circle id="halka" cx="60" cy="60" r="52" stroke="var(--a)" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/><text id="sure" x="60" y="69" text-anchor="middle" fill="currentColor" stroke="none" font-size="28"></text></svg></div>
 <p id="durum" role="status"></p>
 <div class="k" id="sonuc" hidden><audio id="oynat" controls></audio><a class="b" data-t="mp3"></a><a class="b" data-t="wav"></a></div>
-<p><small>Üyelik ve ücret yok. Yazınız cihazınızda işlenir, hiçbir depoya kaydedilmez. İlk kullanımda ses modeli indirilir. Üretilen ses yapay zekâ sesidir.</small></p><h2>Kayıtlarım</h2><p><small>Kayıtlar yalnız bu tarayıcıda durur. Tarayıcı yer açmak için silebilir; önemli olanları indirin.</small></p><ul id="arsiv"></ul></main>
-<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<p><small>Üretilen ses yapay zekâ sesidir. Geri sayım tahminidir. Sunucuda ses kaydı tutulmaz. Model: <a href="https://huggingface.co/wite-tech/pocket-tts-turkish">Pocket TTS Turkish</a> (CC BY 4.0).</small></p></main>
 <script>
-// Perdeyi bozmadan hız değiştirir (WSOLA)
-function hizlandir(x,oran,hz){
- const N=2*Math.round(hz*.015),H=N/2,S=Math.round(hz*.008);if(oran===1||x.length<N*2)return x;
- const boy=Math.round(x.length/oran),y=new Float32Array(boy+N),w=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));let onceki=0;
- for(let k=0;k*H<boy;k++){const hedef=Math.min(Math.round(k*H*oran),x.length-N);let iyi=hedef;
-  if(k){const devam=onceki+H;let skor=-Infinity;
-   for(let p=Math.max(0,hedef-S);p<=Math.min(x.length-N,hedef+S);p+=2){let c=0;for(let i=0;i<H;i+=4)c+=x[p+i]*(x[devam+i]||0);if(c>skor){skor=c;iyi=p}}}
-  for(let i=0;i<N;i++)y[k*H+i]+=x[iyi+i]*(k===0&&i<H?1:w[i]);onceki=iyi}
- return y.subarray(0,boy)}
-const $=i=>document.getElementById(i),HZ=22050;let isci,urls=[];
-navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(x=>x.scope.includes('/cdn')&&x.unregister()));
+const $=i=>document.getElementById(i);let urls=[];
 try{localStorage.removeItem('anahtar')}catch{}
-const kod=`import*as t from'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';
-onmessage=async e=>{try{postMessage({b:await t.predict(e.data,p=>postMessage({y:p.total?Math.round(p.loaded*100/p.total):0}))})}catch(x){postMessage({h:String(x.message||x)})}}`;
-const uret=(text,voiceId)=>new Promise((ok,no)=>{
- isci??=new Worker(URL.createObjectURL(new Blob([kod],{type:'text/javascript'})),{type:'module'});
- isci.onerror=()=>no(Error('Ses motoru yüklenemedi. İnternetinizi kontrol edin.'));
- isci.onmessage=({data})=>data.b?ok(data.b):data.h?no(Error(data.h)):$('durum').textContent='Ses modeli indiriliyor: %'+data.y;
- isci.postMessage({text,voiceId})});
-const sec=ad=>document.querySelector(`[name=${ad}]:checked`).value;
-document.getElementsByName('ses').forEach(r=>r.onchange=()=>{if(!$('uret').disabled){isci?.terminate();isci=null}});
-function wav(d){const h=new DataView(new ArrayBuffer(44)),y=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0))),n=d.length*2;
- y(0,'RIFF');h.setUint32(4,36+n,true);y(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,HZ,true);h.setUint32(28,HZ*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);y(36,'data');h.setUint32(40,n,true);return new Blob([h,d],{type:'audio/wav'})}
-const vt=new Promise((ok,no)=>{const r=indexedDB.open('seskayit',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const islem=async(mod,f)=>{const db=await vt;return new Promise((ok,no)=>{const t=db.transaction('k',mod),r=f(t.objectStore('k'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
-let adresler=[];
-async function listele(){const l=await islem('readonly',d=>d.getAll());adresler.forEach(URL.revokeObjectURL);adresler=[];
- $('arsiv').replaceChildren(...l.reverse().map(k=>{const li=document.createElement('li'),y=document.createElement('div'),a=document.createElement('audio');
-  y.textContent=`${new Date(k.tarih).toLocaleString('tr')} · ${k.ad}: ${k.metin}`;const u=['mp3','wav'].map(x=>URL.createObjectURL(k[x]));adresler.push(...u);a.controls=true;a.preload='none';a.src=u[0];li.append(y,a);
-  ['mp3','wav'].forEach((x,i)=>{const b=document.createElement('a');b.className='b';b.href=u[i];b.download=`ses-${k.id}.${x}`;b.textContent=x.toUpperCase()+' indir';li.append(b)});
-  const sil=document.createElement('button');sil.textContent='Sil';sil.onclick=async()=>{if(sil.textContent==='Sil')return sil.textContent='Silmeyi onayla';await islem('readwrite',d=>d.delete(k.id));listele()};li.append(sil);return li}))}
-listele().catch(()=>$('durum').textContent='Bu tarayıcıda kayıt arşivi kullanılamıyor.');
-$('uret').onclick=async()=>{
- const c=($('metin').value.match(/[^.!?…\n]{1,240}[.!?…]*/g)||[]).map(x=>x.replace(/\[[^\]]*\]|\p{Extended_Pictographic}/gu,'').trim()).filter(x=>/[\p{L}\d]/u.test(x));
- if(!c.length)return $('durum').textContent='Önce yazı girin.';
- const [ses,t]=sec('ses').split('|'),ton=+t,ad=document.querySelector('[name=ses]:checked').dataset.ad;$('uret').disabled=true;$('sonuc').hidden=true;$('bekle').hidden=false;$('sure').textContent='…';$('halka').style.strokeDashoffset=100;$('durum').textContent='Hazırlanıyor…';
- try{const ctx=new OfflineAudioContext(1,1,HZ),par=[];let bas;
-  for(let i=0;i<c.length;i++){const f=hizlandir((await ctx.decodeAudioData(await(await uret(c[i],ses)).arrayBuffer())).getChannelData(0),1/ton,HZ);
-   const d=new Int16Array(Math.floor(f.length/ton)+HZ*.3);for(let j=0;j*ton<f.length-1&&j<d.length;j++){const p=j*ton,k=p|0;d[j]=Math.max(-1,Math.min(1,f[k]+(f[k+1]-f[k])*(p-k)))*32767}par.push(d);
-   bas??=Date.now();const kalan=i?Math.ceil((Date.now()-bas)/i*(c.length-i-1)/1000):null;
-   $('halka').style.strokeDashoffset=100-(i+1)/c.length*100;$('sure').textContent=kalan===null?'%'+Math.round(100/c.length):kalan+' sn';$('durum').textContent=`Seslendiriliyor: ${i+1}/${c.length}`}
-  const tum=new Int16Array(par.reduce((a,x)=>a+x.length,0));let o=0;for(const x of par){tum.set(x,o);o+=x.length}
-  const m=new lamejs.Mp3Encoder(1,HZ,128),mp=[];for(let i=0;i<tum.length;i+=1152*50){for(let j=i;j<Math.min(i+1152*50,tum.length);j+=1152)mp.push(m.encodeBuffer(tum.subarray(j,j+1152)));await new Promise(r=>setTimeout(r))}mp.push(m.flush());
-  urls.forEach(URL.revokeObjectURL);urls=[URL.createObjectURL(new Blob(mp,{type:'audio/mpeg'})),URL.createObjectURL(wav(tum))];
-  $('oynat').src=urls[0];document.querySelectorAll('#sonuc a.b').forEach((a,i)=>{a.href=urls[i];a.download='ses.'+a.dataset.t;a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>'+a.dataset.t.toUpperCase()+' indir'});
-  $('sonuc').hidden=false;$('durum').textContent='Hazır.';
-  try{await islem('readwrite',d=>d.add({ad,metin:c.join(' ').slice(0,90),tarih:Date.now(),mp3:new Blob(mp,{type:'audio/mpeg'}),wav:wav(tum)}));navigator.storage?.persist?.();await listele()}catch{$('durum').textContent='Ses hazır ama arşive kaydedilemedi. Lütfen indirin.'}
- }catch(e){$('durum').textContent=e.message;isci?.terminate();isci=null}
- $('bekle').hidden=true;$('uret').disabled=false};
+$('uret').onclick=async()=>{const metin=$('metin').value.trim();if(!metin)return $('durum').textContent='Önce yazı girin.';
+ $('uret').disabled=true;$('sonuc').hidden=true;$('bekle').hidden=false;$('durum').textContent='Ses hazırlanıyor…';
+ let hiz=.03;try{hiz=+localStorage.getItem('hiz')||hiz}catch{}
+ const bas=Date.now(),tahmin=Math.max(3,metin.length*hiz),say=()=>{const g=(Date.now()-bas)/1000,k=Math.ceil(tahmin-g);$('sure').textContent=k>0?k+' sn':'az kaldı';$('halka').style.strokeDashoffset=100-Math.min(99,g/tahmin*100)};say();const t=setInterval(say,250);
+ try{const r=await fetch('api',{method:'POST',body:JSON.stringify({metin,ses:document.querySelector('[name=ses]:checked').value})});
+  if(!r.ok)throw Error(r.status<500?await r.text():'Sunucuya ulaşılamadı.');const d=await r.json();
+  try{localStorage.setItem('hiz',(Date.now()-bas)/1000/metin.length)}catch{}
+  urls.forEach(URL.revokeObjectURL);urls=['mp3','wav'].map(x=>URL.createObjectURL(new Blob([Uint8Array.from(atob(d[x]),c=>c.charCodeAt(0))],{type:x==='mp3'?'audio/mpeg':'audio/wav'})));
+  $('oynat').src=urls[0];document.querySelectorAll('a.b').forEach((a,i)=>{a.href=urls[i];a.download='ses.'+a.dataset.t;a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>'+a.dataset.t.toUpperCase()+' indir'});
+  $('sonuc').hidden=false;$('durum').textContent='Hazır.'
+ }catch(e){$('durum').textContent=e.message}
+ clearInterval(t);$('bekle').hidden=true;$('uret').disabled=false};
 </script></body></html>
