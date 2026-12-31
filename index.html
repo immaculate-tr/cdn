@@ -85,24 +85,62 @@ function hazirla(m){
 function parcala(metin){
  // Nefes ve düşünme ifadelerini algılar
  metin=metin.replace(/[\[(*]\s*(?:derin )?(?:nefes(?: alır| alıyor)?|iç çeker)\s*[\])*]/giu,'[nefes]').replace(/(?<!\p{L})h+[ıi]*m{2,}(?!\p{L})[.,…]*/giu,'Hımm…');
- const l=[],sure=metin.split(/(\[duraklama(?:\s+[\d.,]+)?\]|\[nefes\])/i);let nefesli=false;
+ metin=metin.replace(/😂|🤣|😆|[\[(*]\s*(?:güler|gülüyor|kahkaha)\s*[\])*]|(?<!\p{L})(?:ha){2,}h?(?!\p{L})/giu,' Ha ha ha! ').replace(/😢|😭|[\[(*]\s*(?:ağlar|ağlıyor|hıçkırır)\s*[\])*]/giu,' [agla] ');
+ let aglar=false;
+ const l=[],sure=metin.split(/(\[agla\]|\[duraklama(?:\s+[\d.,]+)?\]|\[nefes\])/i);let nefesli=false,son=0,onceki='';
+ // Düz metinde nefes yerlerini kendisi bulur: duygulu ifade, üç nokta veya uzun anlatım
+ const duygulu=/(?<!\p{L})(özled|keşke|ah(?!\p{L})|of(?!\p{L})|nasıl söylesem|bilemiyorum|affet|elveda|hatırlıyorum|korkuyorum|seni seviyorum|inanamıyorum)/iu;
  for(const b of sure){
+  if(b==='[agla]'){aglar=nefesli=true;continue}
   if(/^\[nefes\]$/i.test(b)){nefesli=true;continue}
   const d=b.match(/^\[duraklama(?:\s+([\d.,]+))?\]$/i);
   if(d){if(l.length)l.at(-1).es+=Math.min(10,parseFloat((d[1]||'0.8').replace(',','.'))||.8);continue}
   for(const satir of b.split(/\n+/)){
    const t=hazirla(satir.replace(/\[[^\]]*\]|\p{Extended_Pictographic}/gu,' ')).replace(/\s+/g,' ').trim();
    const once=l.length;
-   for(let c of t.split(/(?<=[.!?…]["”’)]?)\s+/)){
+   const u=t.replace(/(^|[.!?…]\s+)(Şey)[,]?\s+/gu,'$1$2… ').replace(/(^|[.!?…]\s+)(Yani|Aslında|Peki)\s+/gu,'$1$2, ');
+   for(let c of u.split(/(?<=[.!?…]["”’)]?)\s+/)){
     while(c.length>220){const p=c.slice(0,220);let i=Math.max(p.lastIndexOf(', '),p.lastIndexOf('; '),p.lastIndexOf(': '));
      if(i<60)i=p.lastIndexOf(' ');if(i<1)i=219;
      l.push({m:c.slice(0,i+1).trim(),es:.14});c=c.slice(i+1).trim()}
-    if(/[\p{L}\d]/u.test(c)){l.push({m:c,es:/…$/.test(c)?.6:.34,nefes:nefesli||c.length>150});nefesli=false}}
+    if(/[\p{L}\d]/u.test(c)){const n=nefesli||c.length>150||(son>40||!l.length)&&(duygulu.test(c)||onceki.endsWith('…'))||son>220;
+     l.push({m:c,es:/…$/.test(c)?.6:.34,nefes:n,agla:aglar});aglar=false;son=n?c.length:son+c.length;onceki=c;nefesli=false}}
    if(l.length>once)l.at(-1).es=Math.max(l.at(-1).es,.55)}}
  return l}
 // Yumuşak nefes sesi (süzülmüş gürültü)
 function nefes(){const y=new Float32Array(Math.round(HZ*.42));let a=0,b=0;
  for(let i=0;i<y.length;i++){a+=(Math.random()*2-1-a)*.25;b+=(a-b)*.04;y[i]=(a-b)*.09*Math.sin(Math.PI*i/y.length)**2}return y}
+// Duygu sözlüğü: [ad, perde, hız, duraklama, ses gücü, titreme, kökler]. Üstteki satır önceliklidir.
+const DUYGULAR=[
+['Karışık',1,.93,1.3,.9,0,'sevinç gözyaş|hüzünlü mutlu|tatlı hüzün|acı tatlı|özlemli mutlu|karışık|ikilem'],
+['Yas ve acı',.93,.84,1.7,.8,1,'yas(?!\\p{L})|yasta|keder|acı(?!k)|kalp kırık|kalbim kırık|yıkıl|ölüm|ayrılık'],
+['Hüzünlü',.96,.89,1.45,.82,0,'hüz[üu]n|üz[gü]|üzül|melankoli|yalnız|kırgın|kırıldım|hayal kırık|umutsuz|çaresiz|pişman|vicdan azab|suçlu|mutsuz|değersiz|yetersiz|ezil|ihanet|aldatıl|dışlan|reddedil|yabancılaş|küçük düş|boşluk'],
+['Yorgun',.95,.86,1.5,.78,0,'tüken|bezgin|bezdim|bık[kt]|bunal|bitkin|yorgun|yorul|isteksiz|vazgeç|duygusuz|uyuş|umursama|kayıtsız|iç sıkıntı|sıkıldım'],
+['Utangaç',1.03,.92,1.25,.75,0,'utan|mahcu[pb]|çekin|sıkılgan'],
+['Korkulu',1.06,1.1,.75,.85,1,'kork|panik|dehşet|ürper'],
+['Endişeli',1.03,1.04,.9,.85,0,'endişe|kayg[ıi]|tedirgin|şüphe|güvensiz|kuruntu|vesvese|huzursuz|gergin|sabırsız|kararsız|belirsiz|çatışma|telaş'],
+['Öfkeli',.97,1.09,.8,1.25,0,'öfke|kızg|kızdım|sinir|hiddet|gazap|kin(?!\\p{L})|nefret|isyan|husumet|tahammülsüz|sitem|yeter artık'],
+['Alaycı',1.02,.94,1.15,.95,0,'kıskan|haset|gıpta|imren|rekabet|iğren|tiksin|hoşnutsuz|küçümse|alay|ironi'],
+['Şaşkın',1.1,1.03,1.2,1.05,0,'şaşkın|şaşır|hayret|afalla|inanam|donakal|şok(?!\\p{L})'],
+['Romantik',.98,.9,1.3,.8,0,'aşk|sevgi|sevda|seviyorum|romanti|özle[md]|hasret|nostalji|şefkat|merhamet|hayran|yakınlık|sıcaklık'],
+['Coşkulu',1.08,1.11,.75,1.2,0,'coşku|heyecan|sevinç|zafer|başar|kavuş|yaşama sevin|eğlen|muzip|kıkırda|mizah|şakala'],
+['Neşeli',1.05,1.05,.85,1.05,0,'mutlu|neşe|haz(?!\\p{L})|keyif|memnun|tatmin|gülümse|umut|iyimser|harika'],
+['Kararlı',.95,.97,1.1,1.15,0,'gurur|onur|özgüven|cesaret|kararlı|azim|hırs|tutku|mücadele|sorumluluk|inanç'],
+['Sakin',.98,.91,1.3,.85,0,'huzur|sakin|dingin|rahatla|ferah|kabullen|teslim|sabır|tahammül|güven|emniyet|huşu|aydınlan|hoşgörü|bağışla|affet|anlayış|gönül rahat|vicdan rahat'],
+['Sıcak',1.01,.95,1.1,.95,0,'minnet|şükran|teşekkür|bağlılık|sadakat|empati|aidiyet|dost|kardeş|dayanışma|fedakâr|özveri|yardım|koru|samimi|içten|takdir|değerli|kabul gör|duyarlı'],
+['Düşünceli',.98,.91,1.4,.9,0,'merak|ilgi(?!li)|beklenti|bekleyiş|dalgın|düşünce|hayal|ilham|yaratıc|keşfet|öğren|anlam arayış|varoluş']
+].map(([ad,perde,hiz,bek,guc,titre,k])=>({ad,perde,hiz,bek,guc,titre,re:new RegExp('(?<!\\p{L})(?:'+k+')','u')}));
+// Kahkaha, ağlama, düşünme ve komik ifadeler; diğerlerini duyguBul seçer
+function ifade(m,agla){
+ m=m.toLocaleLowerCase('tr');
+ if(agla||/(?<!\p{L})(ağl|hıçkır|gözyaş)/iu.test(m))return{ad:'Ağlamaklı',perde:.97,hiz:.87,bek:1.5,titre:true};
+ if(/(?<!\p{L})(ha ha|kahkaha|gülmek|güldüm|gülüyor)/iu.test(m))return{ad:'Kahkahalı',perde:1.09,hiz:1.1,bek:.8};
+ const d=DUYGULAR.find(x=>x.re.test(m));if(d)return d;
+ if(/(?<!\p{L})(komik|şaka|eğlenceli)/iu.test(m))return{ad:'Komik',perde:1.06,hiz:1.06,bek:.9};
+ if(/(?<!\p{L})(hımm|şey…|acaba|düşün|bilmem|sanırım|galiba)/iu.test(m))return{ad:'Düşünceli',perde:.98,hiz:.9,bek:1.4};
+ return duyguBul(m)}
+// Ağlamaklı titreme
+function titret(y){for(let i=0;i<y.length;i++)y[i]*=.82+.18*Math.sin(2*Math.PI*6.5*i/HZ);return y}
 // Modelin baş/son boşluğunu kırpar, tık sesini önlemek için kenarları yumuşatır
 function kirp(x){let a=0,b=x.length-1;while(a<b&&Math.abs(x[a])<.008)a++;while(b>a&&Math.abs(x[b])<.008)b--;
  const y=x.slice(Math.max(0,a-220),Math.min(x.length,b+880)),n=Math.min(110,y.length>>1);
@@ -138,12 +176,14 @@ dugme.onclick=async()=>{
  $('sonuc').hidden=true;$('bekle').hidden=false;$('sure').textContent='…';$('halka').style.strokeDashoffset=100;$('durum').textContent='Ses modeli hazırlanıyor…';
  try{const ctx=new OfflineAudioContext(1,1,HZ),par=[];let bas;
   for(let i=0;i<c.length;i++){
-   const profil=duyguBul(c[i].m);
+   const profil=ifade(c[i].m,c[i].agla);
    const blob=await Promise.race([uret(c[i].m,ses),new Promise((_,no)=>vazgec=()=>no(Error('iptal')))]);
    const ham=(await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
    if(iptal)throw Error('iptal');
    if(c[i].nefes)par.push(nefes());
-   par.push(isle(kirp(ham),ton*profil.perde,profil.hiz),new Float32Array(Math.round(HZ*c[i].es*profil.bek)));
+   const ses1=isle(kirp(ham),ton*profil.perde,profil.hiz);
+   if(profil.guc)for(let k=0;k<ses1.length;k++)ses1[k]*=profil.guc;
+   par.push(profil.titre?titret(ses1):ses1,new Float32Array(Math.round(HZ*c[i].es*profil.bek)));
    bas??=Date.now();const kalan=i?Math.ceil((Date.now()-bas)/i*(c.length-i-1)/1000):null;
    $('halka').style.strokeDashoffset=100-(i+1)/c.length*100;$('sure').textContent=kalan===null?'%'+Math.round(100/c.length):kalan+' sn';
    $('durum').textContent=`${profil.ad} ifade profili · Seslendiriliyor: ${i+1}/${c.length}`;
