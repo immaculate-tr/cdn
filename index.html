@@ -139,6 +139,31 @@ function ifade(m,agla){
  if(/(?<!\p{L})(komik|şaka|eğlenceli)/iu.test(m))return{ad:'Komik',perde:1.06,hiz:1.06,bek:.9};
  if(/(?<!\p{L})(hımm|şey…|acaba|düşün|bilmem|sanırım|galiba)/iu.test(m))return{ad:'Düşünceli',perde:.98,hiz:.9,bek:1.4};
  return duyguBul(m)}
+// Duygu adı metinde geçerse (en uzun eşleşme) doğrudan o duygu uygulanır
+const ADLAR=`Karışık:ikilem,hüzünlü mutluluk,tatlı hüzün,acı tatlı sevinç,özlemli mutluluk,karışık duygular,sevinç gözyaşları
+Yas ve acı:keder,yas,acı,ayrılık acısı,kalp kırıklığı,yıkılmışlık,aşk acısı,ölüm korkusu,ayrılık hüznü
+Hüzünlü:hüzün,üzüntü,melankoli,yalnızlık,kırgınlık,hayal kırıklığı,umutsuzluk,çaresizlik,pişmanlık,vicdan azabı,suçluluk,reddedilme,dışlanma,yabancılaşma,küçük düşme,değersizlik,yetersizlik,ezilmişlik,ihanete uğrama,aldatılmışlık,boşluk hissi,platonik aşk,karşılıksız aşk
+Yorgun:tükenmişlik,bezginlik,bıkkınlık,bunalmışlık,bitkinlik,yorgunluk,isteksizlik,vazgeçmişlik,duygusuzluk,uyuşukluk,umursamazlık,kayıtsızlık,iç sıkıntısı
+Utangaç:utanç,mahcubiyet,çekinme,sıkılganlık,mahcup mutluluk
+Korkulu:korku,panik,dehşet,ürperti,pişmanlık korkusu,kaybetme korkusu,başarısızlık korkusu,yetersizlik korkusu,reddedilme korkusu,kontrol kaybı korkusu,utandırılma korkusu,korkulu heyecan
+Endişeli:endişe,kaygı,tedirginlik,şüphe,güvensizlik,kuruntu,vesvese,gerginlik,sabırsızlık,kararsızlık,belirsizlik,huzursuzluk,içsel çatışma,varoluşsal kaygı,gelecek kaygısı,sosyal kaygı,endişeli merak,tatlı telaş
+Öfkeli:öfke,kızgınlık,sinir,hiddet,gazap,kin,nefret,isyan,husumet,tahammülsüzlük,sitem,öfke patlaması,kırgın öfke,kıskançlık kaynaklı öfke,nefretle karışık kırgınlık
+Bastırılmış öfke:bastırılmış öfke,sessiz öfke
+Alaycı:kıskançlık,haset,gıpta,imrenme,rekabet,sahiplenme,iğrenme,tiksinme,hoşnutsuzluk,küçümseme,alaycılık,ironi
+Şaşkın:şaşkınlık,hayret,afallama,inanamama,donakalma,şok,mutlu şaşkınlık,şaşkın sevinç,korkuyla karışık hayranlık
+Romantik:aşk,sevgi,şefkat,merhamet,hayranlık,romantizm,özlem,hasret,nostalji,yakınlık,sıcaklık,sevda,sevdalanma,koşulsuz sevgi,romantik özlem,sevdiğini özleme,hayran kalma,sevgiyle karışık özlem
+Coşkulu:sevinç,coşku,heyecan,yaşama sevinci,kavuşma sevinci,ilk aşk heyecanı,kavuşma heyecanı,kahkaha,kıkırdama,gülme isteği,muziplik,eğlence,mizah,şakalaşma,coşkulu kahkaha,zafer sevinci,başarı mutluluğu,rahatlama sevinci,gururlu sevinç,yaratıcılık heyecanı
+Neşeli:mutluluk,neşe,haz,keyif,memnuniyet,tatmin,umut,iyimserlik,içten gülümseme,hayata bağlılık,umutlu bekleyiş
+Kararlı:gurur,onur,özgüven,inanç,cesaret,kararlılık,azim,hırs,tutku,başarma arzusu,mücadele ruhu,sorumluluk
+Sakin:huzur,kabullenme,teslimiyet,rahatlama,sakinlik,dinginlik,güven,emniyet,bağışlama,hoşgörü,anlayış,manevi huzur,huşu,içsel aydınlanma,sabır,tahammül,iç ferahlığı,gönül rahatlığı,vicdan rahatlığı
+Sıcak:empati,bağlılık,sadakat,minnettarlık,şükran,aidiyet,dostluk,kardeşlik,dayanışma,fedakârlık,özveri,duyarlılık,yardımseverlik,koruma içgüdüsü,şefkatli bağlılık,değerli hissetme,takdir edilme,kabul görme,içtenlik,samimiyet,şefkatli merak,koruyuculuk
+Düşünceli:merak,ilgi,beklenti,dalgınlık,düşüncelilik,anlam arayışı,ilham,keşfetme arzusu,öğrenme isteği,hayal kurma,özlemli bekleyiş`.split('\n').flatMap(r=>{const [g,l]=r.split(':');
+ const p=g==='Bastırılmış öfke'?{perde:.94,hiz:.92,bek:1.3,guc:.8}:DUYGULAR.find(x=>x.ad===g);
+ return l.split(',').map(ad=>{const kok=ad.length>3&&ad.endsWith('k')?ad.slice(0,-1):ad;
+  return{ad,p,n:ad.length,re:new RegExp('(?<!\\p{L})'+kok+(ad.length>3?'':'(?!\\p{L})'),'u')}})}).sort((a,b)=>b.n-a.n);
+const kuralli=ifade;
+ifade=function(m,agla){const t=m.toLocaleLowerCase('tr'),e=!agla&&ADLAR.find(x=>x.re.test(t));
+ return e?{...e.p,ad:e.ad}:kuralli(m,agla)};
 // Ağlamaklı titreme
 function titret(y){for(let i=0;i<y.length;i++)y[i]*=.82+.18*Math.sin(2*Math.PI*6.5*i/HZ);return y}
 // Modelin baş/son boşluğunu kırpar, tık sesini önlemek için kenarları yumuşatır
