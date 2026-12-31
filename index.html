@@ -1,7 +1,7 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BoardBlog Ses Stüdyosu | Türkçe Yapay Zekâ Seslendirme</title>
 <meta name="description" content="Türkçe yazıyı yapay zekâ sesiyle seslendirin, dinleyin, MP3 veya WAV indirin.">
-<link rel="canonical" href="https://immaculate-tr.github.io/cdn/">
+<link rel="canonical" href="https://ses.boardblog.net/">
 <meta property="og:title" content="BoardBlog Ses Stüdyosu"><meta property="og:description" content="Türkçe yapay zekâ seslendirme."><meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BoardBlog Ses Stüdyosu","inLanguage":"tr","applicationCategory":"MultimediaApplication"}</script>
 <style>
@@ -18,44 +18,26 @@ button,a.b{display:flex;gap:8px;align-items:center;justify-content:center;width:
 #sayac{width:140px;margin:auto;display:block}audio{width:100%}svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#sayac{height:140px}
 </style></head><body><main>
 <h1><svg viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></svg>BoardBlog Ses Stüdyosu</h1>
-<details class="k" id="ayar"><summary>Site sahibi anahtarı</summary><p>GitHub anahtarı yalnız bu tarayıcıda saklanır.</p><input id="anahtar" type="password" autocomplete="off" aria-label="GitHub anahtarı"><button id="kaydet"><svg viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>Kaydet (boşsa siler)</button></details>
-<div class="k"><textarea id="metin" maxlength="20000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın. Duygu yazıdan otomatik tahmin edilir."></textarea>
+<div class="k"><textarea id="metin" maxlength="5000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın. Duygu yazıdan otomatik tahmin edilir."></textarea>
 <fieldset aria-label="Ses tipi"><label><input type="radio" name="ses" value="kadin" checked><span>Kadın</span></label><label><input type="radio" name="ses" value="erkek"><span>Erkek</span></label><label><input type="radio" name="ses" value="kiz"><span>Kız</span></label><label><input type="radio" name="ses" value="cocuk"><span>Çocuk (efekt)</span></label><label><input type="radio" name="ses" value="yasli"><span>Yaşlı (efekt)</span></label></fieldset>
 <button id="uret"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Seslendir</button></div>
 <div class="k" id="bekle" hidden><svg id="sayac" viewBox="0 0 120 120" style="stroke-width:8"><circle cx="60" cy="60" r="52" opacity=".15"/><circle id="halka" cx="60" cy="60" r="52" stroke="var(--a)" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/><text id="sure" x="60" y="69" text-anchor="middle" fill="currentColor" stroke="none" font-size="28"></text></svg></div>
 <p id="durum" role="status"></p>
 <div class="k" id="sonuc" hidden><audio id="oynat" controls></audio><a class="b" data-t="mp3"></a><a class="b" data-t="wav"></a></div>
-<p><small>Üretilen ses yapay zekâ sesidir. Geri sayım tahminidir.</small></p></main>
+<p><small>Üretilen ses yapay zekâ sesidir. Geri sayım tahminidir. Sunucuda ses kaydı tutulmaz. Model: <a href="https://huggingface.co/wite-tech/pocket-tts-turkish">Pocket TTS Turkish</a> (CC BY 4.0).</small></p></main>
 <script>
-const R='https://api.github.com/repos/immaculate-tr/cdn',$=i=>document.getElementById(i);let dal,urls=[];
-navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(x=>x.scope.includes('/cdn')&&x.unregister()));
-const oku=()=>{try{return localStorage.getItem('anahtar')||''}catch{return $('anahtar').value}};
-$('anahtar').value=oku();$('ayar').open=!oku();
-$('kaydet').onclick=()=>{try{localStorage.setItem('anahtar',$('anahtar').value.trim())}catch{}$('ayar').open=false};
-const api=(yol,o={})=>fetch(R+yol,{cache:'no-store',...o,headers:{Authorization:'Bearer '+oku(),Accept:o.ham?'application/vnd.github.raw+json':'application/vnd.github+json'}});
-const sil=async()=>{if(!dal)return;const d=dal;const r=await api('/git/refs/heads/'+d,{method:'DELETE'});if(r.ok){dal=null;$('durum').textContent='İndirildi ve ses depodan silindi.'}else $('durum').textContent='Ses depodan silinemedi ('+r.status+').'};
-const bekle=ms=>new Promise(r=>setTimeout(r,ms));
-$('uret').onclick=async()=>{const metin=$('metin').value.trim();
- if(!oku()){$('ayar').open=true;return $('durum').textContent='Önce anahtarı girin.'}
- if(!metin)return $('durum').textContent='Önce yazı girin.';
- $('uret').disabled=true;$('sonuc').hidden=true;let t;
- try{await sil();const id=Date.now().toString(36),bas=Date.now();
-  let tahmin=Math.round(150+metin.length/15);
-  const r=await api('/actions/workflows/seslendir.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{metin,ses:document.querySelector('[name=ses]:checked').value,id}})});
-  if(!r.ok)throw Error('İş başlatılamadı ('+r.status+'). Anahtarı ve seslendir.yml dosyasını kontrol edin.');
-  $('bekle').hidden=false;$('durum').textContent='Ses hazırlanıyor…';
-  t=setInterval(()=>{const g=(Date.now()-bas)/1000,k=Math.max(0,Math.ceil(tahmin-g));$('sure').textContent=k?Math.floor(k/60)+':'+String(k%60).padStart(2,'0'):'az kaldı';$('halka').style.strokeDashoffset=Math.min(99,g/tahmin*100)},500);
-  let mp3;for(;;){await bekle(6000);
-   const c=await api('/contents/ses.mp3?ref=ses-'+id,{ham:1});if(c.ok){mp3=await c.blob();break}
-   const l=await(await api('/actions/runs?event=workflow_dispatch&per_page=10')).json();
-   const is=l.workflow_runs?.find(x=>x.display_title==='ses '+id);
-   if(is?.conclusion&&is.conclusion!=='success')throw Error('Üretim başarısız. Actions sekmesindeki seslendir kaydına bakın.');
-   if(Date.now()-bas>36e5)throw Error('Süre aşıldı.')}
-  const w=await api('/contents/ses.wav?ref=ses-'+id,{ham:1});if(!w.ok)throw Error('WAV alınamadı.');
-  const wav=await w.blob();dal='ses-'+id;urls.forEach(URL.revokeObjectURL);
-  urls=[URL.createObjectURL(new Blob([mp3],{type:'audio/mpeg'})),URL.createObjectURL(new Blob([wav],{type:'audio/wav'}))];
-  $('oynat').src=urls[0];document.querySelectorAll('a.b').forEach((a,i)=>{a.href=urls[i];a.download='ses.'+a.dataset.t;a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>'+a.dataset.t.toUpperCase()+' indir';a.onclick=sil});
-  $('sonuc').hidden=false;$('durum').textContent='Hazır. İndirince depodan silinir.'
+const $=i=>document.getElementById(i);let urls=[];
+try{localStorage.removeItem('anahtar')}catch{}
+$('uret').onclick=async()=>{const metin=$('metin').value.trim();if(!metin)return $('durum').textContent='Önce yazı girin.';
+ $('uret').disabled=true;$('sonuc').hidden=true;$('bekle').hidden=false;$('durum').textContent='Ses hazırlanıyor…';
+ let hiz=.03;try{hiz=+localStorage.getItem('hiz')||hiz}catch{}
+ const bas=Date.now(),tahmin=Math.max(3,metin.length*hiz),say=()=>{const g=(Date.now()-bas)/1000,k=Math.ceil(tahmin-g);$('sure').textContent=k>0?k+' sn':'az kaldı';$('halka').style.strokeDashoffset=100-Math.min(99,g/tahmin*100)};say();const t=setInterval(say,250);
+ try{const r=await fetch('api',{method:'POST',body:JSON.stringify({metin,ses:document.querySelector('[name=ses]:checked').value})});
+  if(!r.ok)throw Error(r.status<500?await r.text():'Sunucuya ulaşılamadı.');const d=await r.json();
+  try{localStorage.setItem('hiz',(Date.now()-bas)/1000/metin.length)}catch{}
+  urls.forEach(URL.revokeObjectURL);urls=['mp3','wav'].map(x=>URL.createObjectURL(new Blob([Uint8Array.from(atob(d[x]),c=>c.charCodeAt(0))],{type:x==='mp3'?'audio/mpeg':'audio/wav'})));
+  $('oynat').src=urls[0];document.querySelectorAll('a.b').forEach((a,i)=>{a.href=urls[i];a.download='ses.'+a.dataset.t;a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>'+a.dataset.t.toUpperCase()+' indir'});
+  $('sonuc').hidden=false;$('durum').textContent='Hazır.'
  }catch(e){$('durum').textContent=e.message}
  clearInterval(t);$('bekle').hidden=true;$('uret').disabled=false};
 </script></body></html>
