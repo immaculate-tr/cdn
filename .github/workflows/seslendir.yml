@@ -1,32 +1,35 @@
 name: seslendir
+run-name: ses ${{ inputs.id }}
 on:
-  push: {branches: [main], paths: [metin.txt]}
   workflow_dispatch:
-permissions: {contents: write, pages: write, id-token: write}
-concurrency: {group: pages, cancel-in-progress: false}
+    inputs:
+      metin: {required: true}
+      ses: {required: true}
+      id: {required: true}
+permissions: {contents: write}
 jobs:
   seslendir:
     runs-on: ubuntu-latest
-    environment: github-pages
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with: {path: ~/.cache/huggingface, key: pocket-tts-tr-1}
       - run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install pocket-tts-turkish soundfile
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q pocket-tts-turkish soundfile
       - run: python uret.py
-      - name: Sesi depoya kaydet
+        env:
+          METIN: ${{ inputs.metin }}
+          SES: ${{ inputs.ses }}
+      - name: Geçici dala koy
+        env:
+          ID: ${{ inputs.id }}
         run: |
+          cd cikti
+          git init -q
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add uretilen
-          git commit -m "Ses üretildi" || exit 0
-          git pull --rebase
-          git push
-      - run: python3 -c "import json,os;json.dump(sorted(f for f in os.listdir('ornekler') if f.lower().endswith(('.wav','.mp3'))),open('ornekler/liste.json','w'))"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: .}
-      - uses: actions/deploy-pages@v4
+          git add . && git commit -qm ses
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/ses-$ID"
