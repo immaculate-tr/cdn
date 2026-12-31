@@ -1,7 +1,7 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BoardBlog Ses Stüdyosu | Türkçe Yapay Zekâ Seslendirme</title>
 <meta name="description" content="Türkçe yazıyı yapay zekâ sesiyle seslendirin, dinleyin, MP3 veya WAV indirin.">
-<link rel="canonical" href="https://ses.boardblog.net/">
+<link rel="canonical" href="https://immaculate-tr.github.io/cdn/">
 <meta property="og:title" content="BoardBlog Ses Stüdyosu"><meta property="og:description" content="Türkçe yapay zekâ seslendirme."><meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BoardBlog Ses Stüdyosu","inLanguage":"tr","applicationCategory":"MultimediaApplication"}</script>
 <style>
@@ -18,26 +18,42 @@ button,a.b{display:flex;gap:8px;align-items:center;justify-content:center;width:
 #sayac{width:140px;margin:auto;display:block}audio{width:100%}svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#sayac{height:140px}
 </style></head><body><main>
 <h1><svg viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></svg>BoardBlog Ses Stüdyosu</h1>
-<div class="k"><textarea id="metin" maxlength="5000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın. Duygu yazıdan otomatik tahmin edilir."></textarea>
-<fieldset aria-label="Ses tipi"><label><input type="radio" name="ses" value="kadin" checked><span>Kadın</span></label><label><input type="radio" name="ses" value="erkek"><span>Erkek</span></label><label><input type="radio" name="ses" value="kiz"><span>Kız</span></label><label><input type="radio" name="ses" value="cocuk"><span>Çocuk (efekt)</span></label><label><input type="radio" name="ses" value="yasli"><span>Yaşlı (efekt)</span></label></fieldset>
-<button id="uret"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Seslendir</button></div>
+<div class="k"><textarea id="metin" maxlength="20000" aria-label="Seslendirilecek yazı" placeholder="Yazınızı buraya yapıştırın."></textarea>
+<fieldset aria-label="ses"><label><input type="radio" name="ses" value="tr_TR-dfki-medium" checked><span>Ses 1</span></label><label><input type="radio" name="ses" value="tr_TR-fahrettin-medium"><span>Ses 2</span></label><label><input type="radio" name="ses" value="tr_TR-fettah-medium"><span>Ses 3</span></label></fieldset><fieldset aria-label="ton"><label><input type="radio" name="ton" value="1.18"><span>İnce (efekt)</span></label><label><input type="radio" name="ton" value="1" checked><span>Normal</span></label><label><input type="radio" name="ton" value="0.88"><span>Kalın (efekt)</span></label></fieldset><button id="uret"><svg viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Seslendir</button></div>
 <div class="k" id="bekle" hidden><svg id="sayac" viewBox="0 0 120 120" style="stroke-width:8"><circle cx="60" cy="60" r="52" opacity=".15"/><circle id="halka" cx="60" cy="60" r="52" stroke="var(--a)" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/><text id="sure" x="60" y="69" text-anchor="middle" fill="currentColor" stroke="none" font-size="28"></text></svg></div>
 <p id="durum" role="status"></p>
 <div class="k" id="sonuc" hidden><audio id="oynat" controls></audio><a class="b" data-t="mp3"></a><a class="b" data-t="wav"></a></div>
-<p><small>Üretilen ses yapay zekâ sesidir. Geri sayım tahminidir. Sunucuda ses kaydı tutulmaz. Model: <a href="https://huggingface.co/wite-tech/pocket-tts-turkish">Pocket TTS Turkish</a> (CC BY 4.0).</small></p></main>
+<p><small>Üyelik ve ücret yok. Yazınız cihazınızda işlenir, hiçbir depoya kaydedilmez. İlk kullanımda ses modeli indirilir. Üretilen ses yapay zekâ sesidir.</small></p></main>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <script>
-const $=i=>document.getElementById(i);let urls=[];
+const $=i=>document.getElementById(i),HZ=22050;let isci,urls=[];
+navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(x=>x.scope.includes('/cdn')&&x.unregister()));
 try{localStorage.removeItem('anahtar')}catch{}
-$('uret').onclick=async()=>{const metin=$('metin').value.trim();if(!metin)return $('durum').textContent='Önce yazı girin.';
- $('uret').disabled=true;$('sonuc').hidden=true;$('bekle').hidden=false;$('durum').textContent='Ses hazırlanıyor…';
- let hiz=.03;try{hiz=+localStorage.getItem('hiz')||hiz}catch{}
- const bas=Date.now(),tahmin=Math.max(3,metin.length*hiz),say=()=>{const g=(Date.now()-bas)/1000,k=Math.ceil(tahmin-g);$('sure').textContent=k>0?k+' sn':'az kaldı';$('halka').style.strokeDashoffset=100-Math.min(99,g/tahmin*100)};say();const t=setInterval(say,250);
- try{const r=await fetch('api',{method:'POST',body:JSON.stringify({metin,ses:document.querySelector('[name=ses]:checked').value})});
-  if(!r.ok)throw Error(r.status<500?await r.text():'Sunucuya ulaşılamadı.');const d=await r.json();
-  try{localStorage.setItem('hiz',(Date.now()-bas)/1000/metin.length)}catch{}
-  urls.forEach(URL.revokeObjectURL);urls=['mp3','wav'].map(x=>URL.createObjectURL(new Blob([Uint8Array.from(atob(d[x]),c=>c.charCodeAt(0))],{type:x==='mp3'?'audio/mpeg':'audio/wav'})));
+const kod=`import*as t from'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';
+onmessage=async e=>{try{postMessage({b:await t.predict(e.data,p=>postMessage({y:p.total?Math.round(p.loaded*100/p.total):0}))})}catch(x){postMessage({h:String(x.message||x)})}}`;
+const uret=(text,voiceId)=>new Promise((ok,no)=>{
+ isci??=new Worker(URL.createObjectURL(new Blob([kod],{type:'text/javascript'})),{type:'module'});
+ isci.onerror=()=>no(Error('Ses motoru yüklenemedi. İnternetinizi kontrol edin.'));
+ isci.onmessage=({data})=>data.b?ok(data.b):data.h?no(Error(data.h)):$('durum').textContent='Ses modeli indiriliyor: %'+data.y;
+ isci.postMessage({text,voiceId})});
+const sec=ad=>document.querySelector(`[name=${ad}]:checked`).value;
+document.getElementsByName('ses').forEach(r=>r.onchange=()=>{if(!$('uret').disabled){isci?.terminate();isci=null}});
+function wav(d){const h=new DataView(new ArrayBuffer(44)),y=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0))),n=d.length*2;
+ y(0,'RIFF');h.setUint32(4,36+n,true);y(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,HZ,true);h.setUint32(28,HZ*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);y(36,'data');h.setUint32(40,n,true);return new Blob([h,d],{type:'audio/wav'})}
+$('uret').onclick=async()=>{
+ const c=($('metin').value.match(/[^.!?…\n]{1,240}[.!?…]*/g)||[]).map(x=>x.replace(/\[[^\]]*\]|\p{Extended_Pictographic}/gu,'').trim()).filter(x=>/[\p{L}\d]/u.test(x));
+ if(!c.length)return $('durum').textContent='Önce yazı girin.';
+ const ses=sec('ses'),ton=+sec('ton');$('uret').disabled=true;$('sonuc').hidden=true;$('bekle').hidden=false;$('sure').textContent='…';$('halka').style.strokeDashoffset=100;$('durum').textContent='Hazırlanıyor…';
+ try{const ctx=new OfflineAudioContext(1,1,HZ),par=[];let bas;
+  for(let i=0;i<c.length;i++){const f=(await ctx.decodeAudioData(await(await uret(c[i],ses)).arrayBuffer())).getChannelData(0);
+   const d=new Int16Array(Math.floor(f.length/ton)+HZ*.3);for(let j=0;j*ton<f.length-1&&j<d.length;j++){const p=j*ton,k=p|0;d[j]=Math.max(-1,Math.min(1,f[k]+(f[k+1]-f[k])*(p-k)))*32767}par.push(d);
+   bas??=Date.now();const kalan=i?Math.ceil((Date.now()-bas)/i*(c.length-i-1)/1000):null;
+   $('halka').style.strokeDashoffset=100-(i+1)/c.length*100;$('sure').textContent=kalan===null?'%'+Math.round(100/c.length):kalan+' sn';$('durum').textContent=`Seslendiriliyor: ${i+1}/${c.length}`}
+  const tum=new Int16Array(par.reduce((a,x)=>a+x.length,0));let o=0;for(const x of par){tum.set(x,o);o+=x.length}
+  const m=new lamejs.Mp3Encoder(1,HZ,128),mp=[];for(let i=0;i<tum.length;i+=1152*50){for(let j=i;j<Math.min(i+1152*50,tum.length);j+=1152)mp.push(m.encodeBuffer(tum.subarray(j,j+1152)));await new Promise(r=>setTimeout(r))}mp.push(m.flush());
+  urls.forEach(URL.revokeObjectURL);urls=[URL.createObjectURL(new Blob(mp,{type:'audio/mpeg'})),URL.createObjectURL(wav(tum))];
   $('oynat').src=urls[0];document.querySelectorAll('a.b').forEach((a,i)=>{a.href=urls[i];a.download='ses.'+a.dataset.t;a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>'+a.dataset.t.toUpperCase()+' indir'});
   $('sonuc').hidden=false;$('durum').textContent='Hazır.'
- }catch(e){$('durum').textContent=e.message}
- clearInterval(t);$('bekle').hidden=true;$('uret').disabled=false};
+ }catch(e){$('durum').textContent=e.message;isci?.terminate();isci=null}
+ $('bekle').hidden=true;$('uret').disabled=false};
 </script></body></html>
