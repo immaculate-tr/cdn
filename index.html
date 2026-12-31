@@ -255,4 +255,15 @@ dugme.onclick=async()=>{
   }catch(e){$('durum').textContent=e.name==='AbortError'?'Seslendirme iptal edildi.':'Seslendirilemedi: '+e.message}
   clearInterval(saat);kesici=null;dugme.innerHTML=dugmeIc;$('bekle').hidden=true};
 })();
+</script>
+<script>
+// Geri sayım gösterir; diğer sekmede bağlantı kurulunca bu sayfa kendiliğinden yenilenir
+(()=>{const d=document.getElementById('colab');let saat;
+ d.addEventListener('click',()=>{if(saat)return;const son=Date.now()+360000;
+  const yaz=()=>{const k=Math.max(0,Math.ceil((son-Date.now())/1000));
+   d.textContent=k?`Sesler yükleniyor… tahmini ${Math.floor(k/60)}:${String(k%60).padStart(2,'0')}`:'Hâlâ bekleniyor… Colab sekmesini kontrol edin';
+   document.getElementById('durum').textContent='Colab sekmesinde ▶ düğmesine basın, sonra çıkan "Ses stüdyosunu aç" düğmesine dokunun.'};
+  yaz();saat=setInterval(yaz,1000)});
+ addEventListener('storage',e=>{if(e.key==='sunucu'&&e.newValue)location.reload()});
+})();
 </script></body></html>
